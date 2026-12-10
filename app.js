@@ -56,6 +56,7 @@ try { LANG = localStorage.getItem('hub-lang') || ((navigator.language || '').toL
 const t = (k, ...args) => { const v = (T[LANG] && T[LANG][k] != null) ? T[LANG][k] : T.ko[k]; return typeof v === 'function' ? v(...args) : v; };
 function applyLang() {
   document.documentElement.lang = LANG;
+  $('logout-btn').title = t('logout'); $('logout-btn').setAttribute('aria-label', t('logout'));
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
