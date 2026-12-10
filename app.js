@@ -1,4 +1,4 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from './supabase.js';
 
 // 공개해도 되는 값이에요(publishable key). 데이터는 로그인 + RLS 권한으로 보호돼요.
 const SUPABASE_URL = 'https://rmjlsjqctogrdnnmyini.supabase.co';
@@ -28,11 +28,11 @@ const T = {
     mem_title: '랩 멤버', mem_desc: '현재 멤버와 졸업생의 연락처를 모아 둔 목록이에요. 이 목록은 로그인한 랩 멤버만 볼 수 있어요.', mem_add: '+ 멤버 추가',
     f_member: '현재 멤버', f_alumni: '졸업생', f_all: '전체', mem_search_ph: '이름, 별명, 이메일 검색',
     count: (a, b) => '현재 ' + a + '명 · 졸업생 ' + b + '명', empty: '해당하는 멤버가 없어요.', edit: '수정', del: '삭제', admin: 'admin',
-    d_add: '멤버 추가', d_edit: '멤버 수정', d_name: '이름', d_nick: '별명 (nickname)', d_avatar: '아바타 글자 (선택, 1~2자)', d_email: '이메일 (현재 멤버는 필수 · 로그인에 쓰는 주소)',
+    d_add: '멤버 추가', d_edit: '멤버 수정', d_name_ko: '한글 이름 (Korean name)', d_name_en: '영어 이름 (English name)', d_nick: '별명 (nickname)', d_avatar: '아바타 글자 (선택, 1~2자)', d_email: '이메일 (현재 멤버는 필수 · 로그인에 쓰는 주소)',
     d_status: '현재 상태', d_phone: '전화번호', d_role: '권한', r_member: '일반 멤버', r_admin: 'admin (멤버 관리 가능)', cancel: '취소', save: '저장',
-    e_name: '이름을 적어 주세요.', e_email: '현재 멤버는 이메일이 필요해요. (로그인에 쓰는 주소)', saving: '저장하는 중이에요…', e_save: '저장하지 못했어요: ', e_dup: '이미 등록된 이메일이에요.',
+    e_name: '한글 이름이나 영어 이름 중 하나는 적어 주세요.', e_email: '현재 멤버는 이메일이 필요해요. (로그인에 쓰는 주소)', saving: '저장하는 중이에요…', e_save: '저장하지 못했어요: ', e_dup: '이미 등록된 이메일이에요.',
     e_load: '멤버 목록을 불러오지 못했어요: ', e_del: '삭제하지 못했어요: ',
-    confirm_del: (n) => '"' + n + '" 멤버를 삭제할까요?\n삭제하면 이 사람은 더 이상 Hub에 들어올 수 없어요.', user_suffix: '님', langbtn: 'EN'
+    confirm_del: (n) => '"' + n + '" 멤버를 삭제할까요?\n삭제하면 이 사람은 더 이상 Hub에 들어올 수 없어요.', user_suffix: '님'
   },
   en: {
     nav_home: 'Home', nav_inv: 'Inventory', nav_members: 'Members', logout: 'Log out', search_ph: 'Search inventory (Enter)',
@@ -44,11 +44,11 @@ const T = {
     mem_title: 'Lab members', mem_desc: 'Contact list of current members and alumni. Only logged-in lab members can see it.', mem_add: '+ Add member',
     f_member: 'Current', f_alumni: 'Alumni', f_all: 'All', mem_search_ph: 'Name, nickname, email',
     count: (a, b) => a + ' current · ' + b + ' alumni', empty: 'No matching members.', edit: 'Edit', del: 'Delete', admin: 'admin',
-    d_add: 'Add member', d_edit: 'Edit member', d_name: 'Name', d_nick: 'Nickname', d_avatar: 'Avatar letter (optional, 1-2 characters)', d_email: 'Email (required for current members, used to log in)',
+    d_add: 'Add member', d_edit: 'Edit member', d_name_ko: 'Korean name', d_name_en: 'English name', d_nick: 'Nickname', d_avatar: 'Avatar letter (optional, 1-2 characters)', d_email: 'Email (required for current members, used to log in)',
     d_status: 'Status', d_phone: 'Phone number', d_role: 'Role', r_member: 'Member', r_admin: 'Admin (can manage members)', cancel: 'Cancel', save: 'Save',
-    e_name: 'Please enter a name.', e_email: 'Current members need an email (the one used to log in).', saving: 'Saving…', e_save: 'Could not save: ', e_dup: 'This email is already registered.',
+    e_name: 'Please enter a Korean or English name.', e_email: 'Current members need an email (the one used to log in).', saving: 'Saving…', e_save: 'Could not save: ', e_dup: 'This email is already registered.',
     e_load: 'Could not load the member list: ', e_del: 'Could not delete: ',
-    confirm_del: (n) => 'Delete "' + n + '"?\nThis person will no longer be able to enter the Hub.', user_suffix: '', langbtn: '한국어'
+    confirm_del: (n) => 'Delete "' + n + '"?\nThis person will no longer be able to enter the Hub.', user_suffix: ''
   }
 };
 let LANG = 'ko';
@@ -59,13 +59,15 @@ function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
-  $('lang-btn').textContent = t('langbtn');
+  document.querySelectorAll('#lang-seg button').forEach((b) => b.classList.toggle('on', b.dataset.lang === LANG));
   if (state.name) $('user-name').textContent = state.name + t('user_suffix');
+  if (state.members && state.members.length) state.members.sort((x, y) => (y.role === 'admin') - (x.role === 'admin') || (x.current_status === 'member' ? 0 : 1) - (y.current_status === 'member' ? 0 : 1) || pname(x).localeCompare(pname(y), LANG === 'ko' ? 'ko' : 'en'));
   if (typeof renderMembers === 'function' && state.members) renderMembers();
 }
-$('lang-btn').addEventListener('click', () => {
-  LANG = LANG === 'ko' ? 'en' : 'ko';
-  try { localStorage.setItem('hub-lang', LANG); } catch (e) { /* 저장 실패는 무시 */ }
+$('lang-seg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lang]'); if (!b || b.dataset.lang === LANG) return;
+  LANG = b.dataset.lang;
+  try { localStorage.setItem('hub-lang', LANG); } catch (err) { /* 저장 실패는 무시 */ }
   applyLang();
 });
 
@@ -123,9 +125,9 @@ async function boot(session) {
   if (mem.error || mem.data !== true) { $('denied-email').textContent = session.user.email || ''; show('view-denied'); return; }
   const adm = await sb.rpc('is_lab_admin');
   state.isAdmin = adm.data === true;
-  const me = await sb.from('lab_members').select('name,nickname,avatar_letter').eq('email', (session.user.email || '').toLowerCase()).maybeSingle();
-  state.name = (me.data && (me.data.nickname || me.data.name)) || (session.user.email || '').split('@')[0];
-  state.avatar = (me.data && me.data.avatar_letter) || avLetter(me.data || { name: state.name });
+  const me = await sb.from('lab_members').select('name_ko,name_en,nickname,avatar_letter').eq('email', (session.user.email || '').toLowerCase()).maybeSingle();
+  state.name = (me.data && (me.data.nickname || me.data.name_ko || me.data.name_en)) || (session.user.email || '').split('@')[0];
+  state.avatar = (me.data && me.data.avatar_letter) || avLetter(me.data || { name_en: state.name });
   $('user-name').textContent = state.name + t('user_suffix');
   $('user-letter').textContent = state.avatar;
   await Promise.all([loadItems(), loadMembers()]);
@@ -260,7 +262,7 @@ const hs = { mod: 'inv', view: 'all', pick: 'TEAD4' };
 const pc = (v, t) => (v / t * 100).toFixed(3) + '%';
 const bs = (b) => 'left:' + pc(b[0], SW) + ';top:' + pc(b[1], SH) + ';width:' + pc(b[2], SW) + ';height:' + pc(b[3], SH) + ';';
 const CARD = 'background:#FFFDF7;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(120,95,40,.10)';
-const JUA = "font-family:'Jua',sans-serif;";
+const JUA = "font-family:var(--hf);font-weight:600;";
 
 function mountHome() {
   const root = $('home-root');
@@ -380,33 +382,39 @@ function renderHomeData() {
 function renderHome() { renderHomeData(); }
 
 /* ---------- 멤버 ---------- */
+function pname(m) { return (LANG === 'ko' ? (m.name_ko || m.name_en) : (m.name_en || m.name_ko)) || m.email || ''; }
+function oname(m) { const p = pname(m); const o = LANG === 'ko' ? m.name_en : m.name_ko; return o && o !== p ? o : ''; }
 function avLetter(m) {
   if (m.avatar_letter) return m.avatar_letter;
-  const s = [m.nickname, m.name, m.email].filter(Boolean).join(' ');
+  const s = [m.name_en, m.nickname, m.name_ko, m.email].filter(Boolean).join(' ');
   const lat = s.match(/[A-Za-z]/);
   return (lat ? lat[0] : (s.charAt(0) || '?')).toUpperCase();
 }
 state.members = []; state.mf = 'member'; state.mq = '';
 async function loadMembers() {
-  const { data, error } = await sb.from('lab_members').select('*').order('name', { ascending: true });
+  const { data, error } = await sb.from('lab_members').select('*');
   if (error) { $('mem-note').textContent = t('e_load') + error.message; return; }
-  state.members = data || [];
+  state.members = (data || []).slice().sort((x, y) =>
+    (y.role === 'admin') - (x.role === 'admin') ||
+    (x.current_status === 'member' ? 0 : 1) - (y.current_status === 'member' ? 0 : 1) ||
+    pname(x).localeCompare(pname(y), LANG === 'ko' ? 'ko' : 'en'));
   renderMembers();
 }
 function renderMembers() {
   $('mem-add').hidden = !state.isAdmin;
   document.querySelectorAll('#mem-filter button').forEach((b) => b.classList.toggle('on', b.dataset.f === state.mf));
   const q = state.mq.trim().toLowerCase();
-  const rows = state.members.filter((m) => (state.mf === 'all' || m.current_status === state.mf) && (!q || [m.name, m.nickname, m.email || ''].join(' ').toLowerCase().includes(q)));
+  const rows = state.members.filter((m) => (state.mf === 'all' || m.current_status === state.mf) && (!q || [m.name_ko, m.name_en, m.nickname, m.email || ''].join(' ').toLowerCase().includes(q)));
   const cnt = (s) => state.members.filter((m) => m.current_status === s).length;
   $('mem-note').textContent = t('count', cnt('member'), cnt('alumni'));
   $('mem-list').innerHTML = rows.length ? rows.map((m) => {
-    const title = m.nickname ? esc(m.name || '') + ' <span class="sub2">(' + esc(m.nickname) + ')</span>' : esc(m.name || m.email || '');
+    const title = esc(pname(m)) + (m.nickname ? ' <span class="sub2">(' + esc(m.nickname) + ')</span>' : '');
+    const other = oname(m) ? '<div class="sub2">' + esc(oname(m)) + '</div>' : '';
     const adm = m.role === 'admin' ? '<span class="chip warm">' + t('admin') + '</span>' : '';
     const st = m.current_status === 'alumni' ? '<span class="chip">' + t('f_alumni') + '</span>' : '<span class="chip">' + t('f_member') + '</span>';
     const phone = m.phone_number ? '<div class="sub2">' + esc(m.phone_number) + '</div>' : '';
     const ctl = state.isAdmin ? '<div class="row2"><button type="button" class="mini" data-medit="' + esc(m.id) + '">' + t('edit') + '</button><button type="button" class="mini" data-mdel="' + esc(m.id) + '">' + t('del') + '</button></div>' : '';
-    return '<article class="mcard"><div class="top"><span class="av2">' + esc(avLetter(m)) + '</span><div><div class="nm2">' + title + '</div><div style="display:flex;gap:6px;margin-top:4px">' + st + adm + '</div></div></div>' +
+    return '<article class="mcard"><div class="top"><span class="av2">' + esc(avLetter(m)) + '</span><div><div class="nm2">' + title + '</div>' + other + '<div style="display:flex;gap:6px;margin-top:4px">' + st + adm + '</div></div></div>' +
       (m.email ? '<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a>' : '') + phone + ctl + '</article>';
   }).join('') : '<div class="muted" style="font-size:13px">' + t('empty') + '</div>';
 }
@@ -418,7 +426,7 @@ function openMember(m) {
   $('mem-title').textContent = m ? t('d_edit') : t('d_add');
   $('mem-msg').textContent = '';
   const f = $('mem-form'); f.reset();
-  if (m) { f.name.value = m.name || ''; f.nickname.value = m.nickname || ''; f.avatar_letter.value = m.avatar_letter || ''; f.email.value = m.email || ''; f.current_status.value = m.current_status; f.phone_number.value = m.phone_number || ''; f.role.value = m.role; }
+  if (m) { f.name_ko.value = m.name_ko || ''; f.name_en.value = m.name_en || ''; f.nickname.value = m.nickname || ''; f.avatar_letter.value = m.avatar_letter || ''; f.email.value = m.email || ''; f.current_status.value = m.current_status; f.phone_number.value = m.phone_number || ''; f.role.value = m.role; }
   $('mem-dialog').showModal();
 }
 $('mem-add').addEventListener('click', () => openMember(null));
@@ -429,7 +437,7 @@ $('mem-list').addEventListener('click', async (e) => {
   const dl = e.target.closest('[data-mdel]');
   if (dl) {
     const m = state.members.find((x) => x.id === dl.dataset.mdel);
-    if (!m || !confirm(t('confirm_del', m.name || m.email || ''))) return;
+    if (!m || !confirm(t('confirm_del', pname(m)))) return;
     const { error } = await sb.from('lab_members').delete().eq('id', m.id);
     if (error) { alert(t('e_del') + error.message); return; }
     await loadMembers();
@@ -438,8 +446,8 @@ $('mem-list').addEventListener('click', async (e) => {
 $('mem-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = new FormData($('mem-form'));
-  const row = { name: String(f.get('name') || '').trim(), nickname: String(f.get('nickname') || '').trim() || null, avatar_letter: String(f.get('avatar_letter') || '').trim() || null, email: String(f.get('email') || '').trim().toLowerCase() || null, current_status: f.get('current_status'), phone_number: String(f.get('phone_number') || '').trim() || null, role: f.get('role') };
-  if (!row.name) { $('mem-msg').textContent = t('e_name'); return; }
+  const row = { name_ko: String(f.get('name_ko') || '').trim() || null, name_en: String(f.get('name_en') || '').trim() || null, nickname: String(f.get('nickname') || '').trim() || null, avatar_letter: String(f.get('avatar_letter') || '').trim() || null, email: String(f.get('email') || '').trim().toLowerCase() || null, current_status: f.get('current_status'), phone_number: String(f.get('phone_number') || '').trim() || null, role: f.get('role') };
+  if (!row.name_ko && !row.name_en) { $('mem-msg').textContent = t('e_name'); return; }
   if (row.current_status === 'member' && !row.email) { $('mem-msg').textContent = t('e_email'); return; }
   $('mem-msg').textContent = t('saving');
   const { error } = memEditing ? await sb.from('lab_members').update(row).eq('id', memEditing) : await sb.from('lab_members').insert(row);
