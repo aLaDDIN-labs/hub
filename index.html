@@ -33,6 +33,26 @@ html[lang=en] .user button{padding:0 12px 0 8px;font-size:0}
 html[lang=en] .user button::before{content:'\21AA';font-size:18px;line-height:1}
 #hsearch-wrap{min-width:0!important;flex:1 1 180px!important}
 @media(min-width:1000px){header{flex-wrap:nowrap}}
+@media(max-width:720px){
+header{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:12px;align-items:center}
+header .bw{grid-column:1;grid-row:1;gap:8px!important;min-width:0}
+header .bw img{width:40px;height:auto}
+.brand{font-size:21px}
+#userbox{grid-column:2;grid-row:1;justify-self:end}
+#lang-seg{grid-column:2;grid-row:3}
+#hsearch-wrap{grid-column:1/-1!important;grid-row:2;max-width:none!important;flex:none!important;width:100%}
+#nav{grid-column:1;grid-row:3;display:flex;min-width:0}
+#nav{padding:4px}
+#nav button{flex:1 1 0;padding:0 2px;font-size:13px;white-space:nowrap}
+@media(max-width:360px){#nav button{font-size:12px}}
+.brand{white-space:nowrap}
+.user #user-name{display:none}
+.user{gap:0}
+.user button{padding:0 12px 0 8px;font-size:0}
+.user button::before{content:'\21AA';font-size:18px;line-height:1}
+.wrap{padding:16px 16px 48px}
+}
+
 .card{background:var(--card);border-radius:32px;padding:24px;box-shadow:0 8px 24px rgba(120,95,40,.10)}
 .hero{background:linear-gradient(#F3E5C2,#F9F0DB);border-radius:36px;padding:28px 44px}
 .hero h1{margin:0;font-family:var(--hf);font-weight:600;font-size:44px;line-height:1.1}
@@ -134,7 +154,7 @@ dialog select{border:none;border-radius:16px;padding:12px 14px;font-size:14px;ba
 <body>
 <div class="wrap">
 <header>
-<div style="display:flex;align-items:center;gap:12px"><img src="./logo.png" alt="aLaDDIN" width="52" height="57" style="display:block"><div class="brand"><span class="a">aLa</span>DDIN <span class="h">Hub</span></div></div>
+<div class="bw" style="display:flex;align-items:center;gap:12px"><img src="./logo.png" alt="aLaDDIN" width="52" height="57" style="display:block"><div class="brand"><span class="a">aLa</span>DDIN <span class="h">Hub</span></div></div>
 <label id="hsearch-wrap" hidden style="flex:1 1 280px;max-width:560px;position:relative;display:block"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">검색</span>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D7D69" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:18px;top:16px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
 <input type="search" id="hsearch" placeholder="시약, 스톡, 프로토콜 검색 (Enter)" data-i18n-ph="search_ph" style="width:100%;height:50px;box-sizing:border-box;border-radius:25px;border:none;box-shadow:0 4px 14px rgba(120,95,40,.10);background:#FFFDF7;padding:0 18px 0 46px;font-family:inherit;font-size:14px;color:#214132"></label>
