@@ -24,10 +24,17 @@ function icon(path, size) {
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="#214132" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
 }
 function show(id) {
-  ['view-login', 'view-denied', 'view-app'].forEach((v) => { $(v).hidden = v !== id; });
+  ['view-login', 'view-denied', 'view-home', 'view-app'].forEach((v) => { $(v).hidden = v !== id; });
+  const inApp = id === 'view-home' || id === 'view-app';
+  $('nav').hidden = !inApp;
+  $('userbox').hidden = !inApp;
+  document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', 'view-' + b.dataset.view === id));
 }
+function go(view) { show('view-' + view); if (view === 'home') renderHome(); }
+$('nav').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); });
 
 /* ---------- 로그인 ---------- */
+let pendingEmail = '';
 $('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('login-email').value.trim();
@@ -37,23 +44,37 @@ $('login-form').addEventListener('submit', async (e) => {
     email,
     options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true }
   });
-  $('login-msg').textContent = error
-    ? '보내지 못했어요. 잠시 뒤에 다시 해 주세요. (' + error.message + ')'
-    : '메일을 보냈어요. 메일의 링크를 누르면 로그인돼요.';
+  if (error) { $('login-msg').textContent = '보내지 못했어요. 잠시 뒤에 다시 해 주세요. (' + error.message + ')'; return; }
+  pendingEmail = email;
+  $('code-step').hidden = false;
+  $('login-code').focus();
+  $('login-msg').textContent = '메일을 보냈어요. 코드를 입력하거나, 이 기기에서 메일의 링크를 눌러도 돼요.';
 });
+async function verifyCode() {
+  const token = $('login-code').value.trim();
+  if (!pendingEmail || !token) return;
+  $('login-msg').textContent = '확인하는 중이에요…';
+  const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
+  if (error) $('login-msg').textContent = '코드가 맞지 않아요. 다시 확인해 주세요. (' + error.message + ')';
+}
+$('code-btn').addEventListener('click', verifyCode);
+$('login-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); verifyCode(); } });
 ['logout-btn', 'denied-logout'].forEach((id) => $(id).addEventListener('click', async () => { await sb.auth.signOut(); }));
 
 async function boot(session) {
-  if (!session) { show('view-login'); return; }
+  if (!session) { state.started = false; show('view-login'); return; }
   state.user = session.user;
   const mem = await sb.rpc('is_lab_member');
   if (mem.error || mem.data !== true) { $('denied-email').textContent = session.user.email || ''; show('view-denied'); return; }
   const adm = await sb.rpc('is_lab_admin');
   state.isAdmin = adm.data === true;
-  $('user-name').textContent = session.user.email;
-  $('user-letter').textContent = (session.user.email || 'A').charAt(0).toUpperCase();
-  show('view-app');
+  const me = await sb.from('lab_members').select('display_name').eq('email', (session.user.email || '').toLowerCase()).maybeSingle();
+  state.name = (me.data && me.data.display_name) || (session.user.email || '').split('@')[0];
+  $('user-name').textContent = state.name + '님';
+  $('user-letter').textContent = state.name.charAt(0).toUpperCase();
+  $('home-hello').textContent = '안녕하세요, ' + state.name + '님!';
   await loadItems();
+  if (!state.started) { state.started = true; go('home'); }
 }
 sb.auth.onAuthStateChange((_evt, session) => { setTimeout(() => boot(session), 0); });
 
@@ -63,6 +84,7 @@ async function loadItems() {
   if (error) { $('list-note').textContent = '불러오지 못했어요: ' + error.message; return; }
   state.items = data || [];
   render();
+  renderHome();
 }
 function current() { return MODS.find((m) => m.key === state.mod); }
 function visible() {
@@ -108,6 +130,28 @@ function renderDetail(r) {
 $('mods').addEventListener('click', (e) => { const b = e.target.closest('[data-mod]'); if (b) { state.mod = b.dataset.mod; state.sel = null; render(); } });
 $('rows').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) { state.sel = b.dataset.id; render(); } });
 $('search').addEventListener('input', (e) => { state.q = e.target.value; render(); });
+
+/* ---------- 홈 ---------- */
+function renderHome() {
+  $('stats').innerHTML = MODS.map((m) => {
+    const n = state.items.filter((i) => i.module === m.key).length;
+    return '<button type="button" class="stat" data-mod="' + m.key + '"><span class="ico big" style="background:' + m.color + '">' + icon(m.icon, 24) + '</span><span class="n">' + n + '</span><span class="l">' + esc(m.label) + '</span></button>';
+  }).join('');
+  const recent = state.items.slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 6);
+  $('recent').innerHTML = recent.length ? recent.map((r) => {
+    const m = MODS.find((x) => x.key === r.module) || MODS[0];
+    return '<button type="button" class="rec" data-mod="' + r.module + '" data-id="' + r.id + '"><span class="ico sm" style="background:' + m.color + '">' + icon(m.icon, 16) + '</span><span class="muted">' + esc(r.code) + '</span><span class="nm">' + esc(r.name) + '</span><span class="chip">' + esc(r.location || '-') + '</span></button>';
+  }).join('') : '<div class="muted" style="font-size:13px">아직 항목이 없어요.</div>';
+}
+function openFromHome(e) {
+  const b = e.target.closest('[data-mod]');
+  if (!b) return;
+  state.mod = b.dataset.mod; state.sel = b.dataset.id || null; state.q = ''; $('search').value = '';
+  render(); go('app');
+}
+$('stats').addEventListener('click', openFromHome);
+$('recent').addEventListener('click', openFromHome);
+$('home-add').addEventListener('click', () => { go('app'); $('add-btn').click(); });
 
 /* ---------- 항목 추가 ---------- */
 $('add-btn').addEventListener('click', () => { $('add-title').textContent = current().label + ' 추가'; $('add-msg').textContent = ''; $('add-form').reset(); $('add-dialog').showModal(); });
