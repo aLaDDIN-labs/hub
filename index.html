@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>aLaDDIN Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Outfit:wght@300;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#214132;--muted:#6A6A59;--card:#FFFDF7;--ring:#E9DCBA;--amber:#F59A00;--line:#F0E8D2}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);background:linear-gradient(#F8F0DF,#FCF7EB 40%,#F7EFDD);min-height:100vh}
+button,input,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1224px;margin:0 auto;padding:20px 28px 56px;display:flex;flex-direction:column;gap:22px}
+.brand{font-family:'Outfit',sans-serif;font-size:27px;font-weight:600;letter-spacing:-.3px;line-height:1;color:#3A3A3C}
+.brand .a{color:var(--amber)}.brand .h{font-weight:300;color:#8A8576}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.user{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:25px;height:50px;padding:0 8px 0 8px;box-shadow:0 0 0 2px var(--ring);font-size:14px}
+.user .av{width:34px;height:34px;border-radius:17px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-weight:700}
+.user button{border:none;background:none;font-size:13px;color:var(--muted);padding:0 12px}
+.card{background:var(--card);border-radius:32px;padding:24px;box-shadow:0 0 0 2px var(--ring),0 4px 0 rgba(31,58,46,.07)}
+.hero{background:linear-gradient(#F3E5C2,#F9F0DB);border-radius:36px;padding:28px 44px}
+.hero h1{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:44px;line-height:1.1}
+.hero p{margin:10px 0 0;color:var(--muted);font-size:15px;line-height:1.6}
+.btn{height:46px;border-radius:23px;border:none;background:var(--amber);color:var(--ink);font-family:'Jua',sans-serif;font-size:18px;padding:0 24px;box-shadow:0 4px 0 rgba(31,58,46,.15)}
+.btn.ghost{background:var(--card);border:2px solid var(--ink);font-family:inherit;font-size:13px;font-weight:500;box-shadow:none;height:40px}
+.login{max-width:460px;margin:8vh auto 0;display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center}
+.login input{width:100%;height:50px;border-radius:25px;border:2px solid var(--ring);background:#fff;padding:0 20px;font-size:15px}
+.msg{font-size:13px;color:var(--muted);min-height:18px}
+.grid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+aside.side{flex:0 0 240px;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:32px}
+.side .t{font-family:'Jua',sans-serif;font-size:18px;padding:6px 10px 8px}
+.mod{display:flex;align-items:center;gap:10px;border:none;border-radius:18px;padding:10px 12px;font-size:14px;background:transparent;text-align:left}
+.mod.on{background:#F1EAD6;font-weight:700}
+.mod .lbl{flex:1}.mod .cnt{font-size:12px;color:var(--muted)}
+.ico{width:34px;height:34px;border-radius:17px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ico.big{width:44px;height:44px;border-radius:22px}.ico.sm{width:28px;height:28px;border-radius:14px}
+.center{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar h2{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:30px;display:flex;align-items:center;gap:12px}
+.bar input{width:240px;height:42px;border-radius:21px;border:2px solid var(--ring);background:#fff;padding:0 16px;font-size:14px}
+.table{background:var(--card);border-radius:28px;overflow:hidden;box-shadow:0 0 0 2px var(--ring),0 4px 0 rgba(31,58,46,.07)}
+.thead,.row{display:grid;grid-template-columns:84px 1.5fr 1.2fr 84px 96px;gap:10px;align-items:center;padding:14px 20px;font-size:13px}
+.thead{background:#F6F0DE;font-size:12px;font-weight:700;color:var(--muted)}
+.row{width:100%;border:none;border-top:1px solid var(--line);background:transparent;text-align:left}
+.row:hover{background:#FBF6E8}.row.on{background:#F6F0DE;box-shadow:inset 4px 0 0 var(--amber)}
+.row .nm{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;min-width:0}
+.muted{color:var(--muted)}
+.chip{font-size:12px;padding:3px 10px;border-radius:12px;background:#F6F0DE}.chip.warm{background:#FFE9C7}
+#detail{flex:1 1 320px;max-width:380px;display:flex;flex-direction:column;gap:14px}
+#detail h3{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:24px;line-height:1.25}
+.dhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+dt{color:var(--muted)}dd{margin:0;text-align:right}
+dialog{border:none;border-radius:28px;padding:24px;width:min(460px,92vw);background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ring),0 20px 60px rgba(31,58,46,.25)}
+dialog::backdrop{background:rgba(31,58,46,.4)}
+dialog h3{margin:0 0 14px;font-family:'Jua',sans-serif;font-weight:400;font-size:24px}
+dialog label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);margin-bottom:10px}
+dialog input,dialog textarea{border:2px solid var(--ring);border-radius:16px;padding:10px 14px;font-size:14px;background:#fff}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+@media(max-width:720px){.thead,.row{grid-template-columns:70px 1fr 70px}.thead span:nth-child(3),.row>span:nth-child(3),.thead span:nth-child(5),.row>span:nth-child(5){display:none}.hero{padding:22px}.hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand"><span class="a">aLa</span>DDIN <span class="h">Hub</span></div>
+<div class="user" id="userbox" hidden><span class="av" id="user-letter">A</span><span id="user-name"></span><button type="button" id="logout-btn">로그아웃</button></div>
+</header>
+
+<main>
+<section id="view-login" hidden>
+<form class="card login" id="login-form">
+<div style="font-family:'Jua',sans-serif;font-size:30px">랩원 로그인</div>
+<p class="muted" style="margin:0;font-size:14px;line-height:1.6">등록된 이메일을 적으면 로그인 링크를 보내 드려요.<br>비밀번호는 필요 없어요.</p>
+<input type="email" id="login-email" placeholder="이메일" autocomplete="email" required>
+<button class="btn" type="submit">로그인 링크 받기</button>
+<div class="msg" id="login-msg" role="status" aria-live="polite"></div>
+</form>
+</section>
+
+<section id="view-denied" hidden>
+<div class="card login">
+<div style="font-family:'Jua',sans-serif;font-size:28px">아직 등록되지 않았어요</div>
+<p class="muted" style="margin:0;font-size:14px;line-height:1.6"><b id="denied-email"></b> 은(는) 랩원 목록에 없어요.<br>알라딘님께 등록을 요청해 주세요.</p>
+<button class="btn ghost" id="denied-logout" type="button">로그아웃</button>
+</div>
+</section>
+
+<section id="view-app" hidden style="display:flex;flex-direction:column;gap:22px">
+<div class="hero"><h1>인벤토리</h1><p>시약, 스톡, 프로토콜을 위치와 함께 찾아요. 로그인한 랩 멤버만 볼 수 있어요.</p>
+<div style="margin-top:14px"><button class="btn" type="button" id="add-btn">+ 항목 추가</button></div></div>
+<div class="grid">
+<aside class="card side" aria-label="모듈"><div class="t">서랍</div><div id="mods"></div></aside>
+<div class="center">
+<div class="bar"><h2 id="mod-title"></h2><span class="muted" id="mod-group" style="font-size:13px"></span><input type="search" id="search" placeholder="이름, ID, 위치 검색" aria-label="항목 검색"></div>
+<div class="table"><div class="thead"><span>ID</span><span>이름</span><span id="col-detail"></span><span>위치</span><span>담당</span></div><div id="rows"></div></div>
+<div class="muted" id="list-note" style="font-size:12px" role="status"></div>
+</div>
+<aside class="card" id="detail" aria-label="항목 상세"></aside>
+</div>
+</section>
+</main>
+</div>
+
+<dialog id="add-dialog">
+<form id="add-form">
+<h3 id="add-title">항목 추가</h3>
+<label>이름<input name="name" required maxlength="120"></label>
+<label>상세 (벡터/태그, 숙주/용도 등)<input name="detail" maxlength="160"></label>
+<label>보관 위치<input name="location" maxlength="40" placeholder="예: B4, 선반 2"></label>
+<label>담당<input name="owner_name" maxlength="60"></label>
+<label>메모<textarea name="notes" rows="2" maxlength="400"></textarea></label>
+<div class="msg" id="add-msg" role="status"></div>
+<div class="actions"><button type="button" class="btn ghost" id="add-cancel">취소</button><button type="submit" class="btn" style="height:40px;font-size:16px">저장</button></div>
+</form>
+</dialog>
+<script>
+new MutationObserver(function(){document.getElementById('userbox').hidden=document.getElementById('view-app').hidden;}).observe(document.getElementById('view-app'),{attributes:true,attributeFilter:['hidden']});
+</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
