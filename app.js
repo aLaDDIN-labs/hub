@@ -16,6 +16,60 @@ const MODS = [
 
 const $ = (id) => document.getElementById(id);
 const state = { items: [], mod: 'clone', sel: null, q: '', isAdmin: false, user: null };
+/* ---------- 언어 (한국어 / English) : 로그인, 메뉴, 멤버 화면부터 적용 ---------- */
+const T = {
+  ko: {
+    nav_home: '홈', nav_inv: '인벤토리', nav_members: '멤버', logout: '로그아웃', search_ph: '시약, 스톡, 프로토콜 검색 (Enter)',
+    login_title: '랩원 로그인', login_desc: '등록된 이메일을 적으면 로그인 코드를 보내 드려요.<br>비밀번호는 필요 없어요.', email_ph: '이메일', send_code: '로그인 코드 받기',
+    code_desc: '메일에 온 숫자 코드를 이 화면에 입력하세요.<br>코드는 폰 등 어디서 확인해도 돼요.', code_ph: '코드', confirm: '확인',
+    denied_title: '아직 등록되지 않았어요', denied_desc: '이 이메일은 랩원 목록에 없어요.<br>알라딘님께 등록을 요청해 주세요.',
+    m_sending: '메일을 보내는 중이에요…', m_sent: '메일을 보냈어요. 코드를 입력하거나, 이 기기에서 메일의 링크를 눌러도 돼요.', m_fail: '보내지 못했어요. 잠시 뒤에 다시 해 주세요.',
+    m_verifying: '확인하는 중이에요…', m_badcode: '코드가 맞지 않아요. 다시 확인해 주세요.',
+    mem_title: '랩 멤버', mem_desc: '현재 멤버와 졸업생의 연락처를 모아 둔 목록이에요. 이 목록은 로그인한 랩 멤버만 볼 수 있어요.', mem_add: '+ 멤버 추가',
+    f_member: '현재 멤버', f_alumni: '졸업생', f_all: '전체', mem_search_ph: '이름, 별명, 이메일 검색',
+    count: (a, b) => '현재 ' + a + '명 · 졸업생 ' + b + '명', empty: '해당하는 멤버가 없어요.', edit: '수정', del: '삭제', admin: 'admin',
+    d_add: '멤버 추가', d_edit: '멤버 수정', d_name: '이름', d_nick: '별명 (nickname)', d_avatar: '아바타 글자 (선택, 1~2자)', d_email: '이메일 (현재 멤버는 필수 · 로그인에 쓰는 주소)',
+    d_status: '현재 상태', d_phone: '전화번호', d_role: '권한', r_member: '일반 멤버', r_admin: 'admin (멤버 관리 가능)', cancel: '취소', save: '저장',
+    e_name: '이름을 적어 주세요.', e_email: '현재 멤버는 이메일이 필요해요. (로그인에 쓰는 주소)', saving: '저장하는 중이에요…', e_save: '저장하지 못했어요: ', e_dup: '이미 등록된 이메일이에요.',
+    e_load: '멤버 목록을 불러오지 못했어요: ', e_del: '삭제하지 못했어요: ',
+    confirm_del: (n) => '"' + n + '" 멤버를 삭제할까요?\n삭제하면 이 사람은 더 이상 Hub에 들어올 수 없어요.', user_suffix: '님', langbtn: 'EN'
+  },
+  en: {
+    nav_home: 'Home', nav_inv: 'Inventory', nav_members: 'Members', logout: 'Log out', search_ph: 'Search inventory (Enter)',
+    login_title: 'Lab member login', login_desc: 'Enter your registered email and we will send you a login code.<br>No password needed.', email_ph: 'Email', send_code: 'Send login code',
+    code_desc: 'Enter the numeric code from the email.<br>You can read the email on any device, such as your phone.', code_ph: 'Code', confirm: 'Confirm',
+    denied_title: 'Not registered yet', denied_desc: 'This email is not on the lab member list.<br>Please ask the admin to register you.',
+    m_sending: 'Sending the email…', m_sent: 'Email sent. Enter the code here, or open the link in the email on this device.', m_fail: 'Could not send the email. Please try again later.',
+    m_verifying: 'Checking…', m_badcode: 'That code is not valid. Please check it again.',
+    mem_title: 'Lab members', mem_desc: 'Contact list of current members and alumni. Only logged-in lab members can see it.', mem_add: '+ Add member',
+    f_member: 'Current', f_alumni: 'Alumni', f_all: 'All', mem_search_ph: 'Name, nickname, email',
+    count: (a, b) => a + ' current · ' + b + ' alumni', empty: 'No matching members.', edit: 'Edit', del: 'Delete', admin: 'admin',
+    d_add: 'Add member', d_edit: 'Edit member', d_name: 'Name', d_nick: 'Nickname', d_avatar: 'Avatar letter (optional, 1-2 characters)', d_email: 'Email (required for current members, used to log in)',
+    d_status: 'Status', d_phone: 'Phone number', d_role: 'Role', r_member: 'Member', r_admin: 'Admin (can manage members)', cancel: 'Cancel', save: 'Save',
+    e_name: 'Please enter a name.', e_email: 'Current members need an email (the one used to log in).', saving: 'Saving…', e_save: 'Could not save: ', e_dup: 'This email is already registered.',
+    e_load: 'Could not load the member list: ', e_del: 'Could not delete: ',
+    confirm_del: (n) => 'Delete "' + n + '"?\nThis person will no longer be able to enter the Hub.', user_suffix: '', langbtn: '한국어'
+  }
+};
+let LANG = 'ko';
+try { LANG = localStorage.getItem('hub-lang') || ((navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en'); } catch (e) { LANG = 'ko'; }
+const t = (k, ...args) => { const v = (T[LANG] && T[LANG][k] != null) ? T[LANG][k] : T.ko[k]; return typeof v === 'function' ? v(...args) : v; };
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  $('lang-btn').textContent = t('langbtn');
+  if (state.name) $('user-name').textContent = state.name + t('user_suffix');
+  if (typeof renderMembers === 'function' && state.members) renderMembers();
+}
+$('lang-btn').addEventListener('click', () => {
+  LANG = LANG === 'ko' ? 'en' : 'ko';
+  try { localStorage.setItem('hub-lang', LANG); } catch (e) { /* 저장 실패는 무시 */ }
+  applyLang();
+});
+
+
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,23 +94,23 @@ $('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('login-email').value.trim();
   if (!email) return;
-  $('login-msg').textContent = '메일을 보내는 중이에요…';
+  $('login-msg').textContent = t('m_sending');
   const { error } = await sb.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true }
   });
-  if (error) { $('login-msg').textContent = '보내지 못했어요. 잠시 뒤에 다시 해 주세요. (' + error.message + ')'; return; }
+  if (error) { $('login-msg').textContent = t('m_fail') + ' (' + error.message + ')'; return; }
   pendingEmail = email;
   $('code-step').hidden = false;
   $('login-code').focus();
-  $('login-msg').textContent = '메일을 보냈어요. 코드를 입력하거나, 이 기기에서 메일의 링크를 눌러도 돼요.';
+  $('login-msg').textContent = t('m_sent');
 });
 async function verifyCode() {
   const token = $('login-code').value.trim();
   if (!pendingEmail || !token) return;
-  $('login-msg').textContent = '확인하는 중이에요…';
+  $('login-msg').textContent = t('m_verifying');
   const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
-  if (error) $('login-msg').textContent = '코드가 맞지 않아요. 다시 확인해 주세요. (' + error.message + ')';
+  if (error) $('login-msg').textContent = t('m_badcode') + ' (' + error.message + ')';
 }
 $('code-btn').addEventListener('click', verifyCode);
 $('login-code').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); verifyCode(); } });
@@ -69,10 +123,11 @@ async function boot(session) {
   if (mem.error || mem.data !== true) { $('denied-email').textContent = session.user.email || ''; show('view-denied'); return; }
   const adm = await sb.rpc('is_lab_admin');
   state.isAdmin = adm.data === true;
-  const me = await sb.from('lab_members').select('name,nickname').eq('email', (session.user.email || '').toLowerCase()).maybeSingle();
+  const me = await sb.from('lab_members').select('name,nickname,avatar_letter').eq('email', (session.user.email || '').toLowerCase()).maybeSingle();
   state.name = (me.data && (me.data.nickname || me.data.name)) || (session.user.email || '').split('@')[0];
-  $('user-name').textContent = state.name + '님';
-  $('user-letter').textContent = state.name.charAt(0).toUpperCase();
+  state.avatar = (me.data && me.data.avatar_letter) || avLetter(me.data || { name: state.name });
+  $('user-name').textContent = state.name + t('user_suffix');
+  $('user-letter').textContent = state.avatar;
   await Promise.all([loadItems(), loadMembers()]);
   if (!state.started) { state.started = true; go('home'); }
 }
@@ -122,7 +177,7 @@ function renderDetail(r) {
   if (del) del.addEventListener('click', async () => {
     if (!confirm('"' + r.name + '" 항목을 삭제할까요?')) return;
     const { error } = await sb.from('inventory_items').delete().eq('id', r.id);
-    if (error) { alert('삭제하지 못했어요: ' + error.message); return; }
+    if (error) { alert(t('e_del') + error.message); return; }
     await loadItems();
   });
 }
@@ -325,10 +380,16 @@ function renderHomeData() {
 function renderHome() { renderHomeData(); }
 
 /* ---------- 멤버 ---------- */
+function avLetter(m) {
+  if (m.avatar_letter) return m.avatar_letter;
+  const s = [m.nickname, m.name, m.email].filter(Boolean).join(' ');
+  const lat = s.match(/[A-Za-z]/);
+  return (lat ? lat[0] : (s.charAt(0) || '?')).toUpperCase();
+}
 state.members = []; state.mf = 'member'; state.mq = '';
 async function loadMembers() {
   const { data, error } = await sb.from('lab_members').select('*').order('name', { ascending: true });
-  if (error) { $('mem-note').textContent = '멤버 목록을 불러오지 못했어요: ' + error.message; return; }
+  if (error) { $('mem-note').textContent = t('e_load') + error.message; return; }
   state.members = data || [];
   renderMembers();
 }
@@ -338,26 +399,26 @@ function renderMembers() {
   const q = state.mq.trim().toLowerCase();
   const rows = state.members.filter((m) => (state.mf === 'all' || m.current_status === state.mf) && (!q || [m.name, m.nickname, m.email || ''].join(' ').toLowerCase().includes(q)));
   const cnt = (s) => state.members.filter((m) => m.current_status === s).length;
-  $('mem-note').textContent = '현재 ' + cnt('member') + '명 · 졸업생 ' + cnt('alumni') + '명';
+  $('mem-note').textContent = t('count', cnt('member'), cnt('alumni'));
   $('mem-list').innerHTML = rows.length ? rows.map((m) => {
     const title = m.nickname ? esc(m.name || '') + ' <span class="sub2">(' + esc(m.nickname) + ')</span>' : esc(m.name || m.email || '');
-    const adm = m.role === 'admin' ? '<span class="chip warm">admin</span>' : '';
-    const st = m.current_status === 'alumni' ? '<span class="chip">졸업생</span>' : '<span class="chip">현재 멤버</span>';
+    const adm = m.role === 'admin' ? '<span class="chip warm">' + t('admin') + '</span>' : '';
+    const st = m.current_status === 'alumni' ? '<span class="chip">' + t('f_alumni') + '</span>' : '<span class="chip">' + t('f_member') + '</span>';
     const phone = m.phone_number ? '<div class="sub2">' + esc(m.phone_number) + '</div>' : '';
-    const ctl = state.isAdmin ? '<div class="row2"><button type="button" class="mini" data-medit="' + esc(m.id) + '">수정</button><button type="button" class="mini" data-mdel="' + esc(m.id) + '">삭제</button></div>' : '';
-    return '<article class="mcard"><div class="top"><span class="av2">' + esc((m.nickname || m.name || m.email || '?').charAt(0).toUpperCase()) + '</span><div><div class="nm2">' + title + '</div><div style="display:flex;gap:6px;margin-top:4px">' + st + adm + '</div></div></div>' +
+    const ctl = state.isAdmin ? '<div class="row2"><button type="button" class="mini" data-medit="' + esc(m.id) + '">' + t('edit') + '</button><button type="button" class="mini" data-mdel="' + esc(m.id) + '">' + t('del') + '</button></div>' : '';
+    return '<article class="mcard"><div class="top"><span class="av2">' + esc(avLetter(m)) + '</span><div><div class="nm2">' + title + '</div><div style="display:flex;gap:6px;margin-top:4px">' + st + adm + '</div></div></div>' +
       (m.email ? '<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a>' : '') + phone + ctl + '</article>';
-  }).join('') : '<div class="muted" style="font-size:13px">해당하는 멤버가 없어요.</div>';
+  }).join('') : '<div class="muted" style="font-size:13px">' + t('empty') + '</div>';
 }
 $('mem-filter').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { state.mf = b.dataset.f; renderMembers(); } });
 $('mem-search').addEventListener('input', (e) => { state.mq = e.target.value; renderMembers(); });
 let memEditing = null;
 function openMember(m) {
   memEditing = m ? m.id : null;
-  $('mem-title').textContent = m ? '멤버 수정' : '멤버 추가';
+  $('mem-title').textContent = m ? t('d_edit') : t('d_add');
   $('mem-msg').textContent = '';
   const f = $('mem-form'); f.reset();
-  if (m) { f.name.value = m.name || ''; f.nickname.value = m.nickname || ''; f.email.value = m.email || ''; f.current_status.value = m.current_status; f.phone_number.value = m.phone_number || ''; f.role.value = m.role; }
+  if (m) { f.name.value = m.name || ''; f.nickname.value = m.nickname || ''; f.avatar_letter.value = m.avatar_letter || ''; f.email.value = m.email || ''; f.current_status.value = m.current_status; f.phone_number.value = m.phone_number || ''; f.role.value = m.role; }
   $('mem-dialog').showModal();
 }
 $('mem-add').addEventListener('click', () => openMember(null));
@@ -368,21 +429,21 @@ $('mem-list').addEventListener('click', async (e) => {
   const dl = e.target.closest('[data-mdel]');
   if (dl) {
     const m = state.members.find((x) => x.id === dl.dataset.mdel);
-    if (!m || !confirm('"' + (m.name || m.email || '') + '" 멤버를 삭제할까요?\n삭제하면 이 사람은 더 이상 Hub에 들어올 수 없어요.')) return;
+    if (!m || !confirm(t('confirm_del', m.name || m.email || ''))) return;
     const { error } = await sb.from('lab_members').delete().eq('id', m.id);
-    if (error) { alert('삭제하지 못했어요: ' + error.message); return; }
+    if (error) { alert(t('e_del') + error.message); return; }
     await loadMembers();
   }
 });
 $('mem-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = new FormData($('mem-form'));
-  const row = { name: String(f.get('name') || '').trim(), nickname: String(f.get('nickname') || '').trim() || null, email: String(f.get('email') || '').trim().toLowerCase() || null, current_status: f.get('current_status'), phone_number: String(f.get('phone_number') || '').trim() || null, role: f.get('role') };
-  if (!row.name) { $('mem-msg').textContent = '이름을 적어 주세요.'; return; }
-  if (row.current_status === 'member' && !row.email) { $('mem-msg').textContent = '현재 멤버는 이메일이 필요해요. (로그인에 쓰는 주소)'; return; }
-  $('mem-msg').textContent = '저장하는 중이에요…';
+  const row = { name: String(f.get('name') || '').trim(), nickname: String(f.get('nickname') || '').trim() || null, avatar_letter: String(f.get('avatar_letter') || '').trim() || null, email: String(f.get('email') || '').trim().toLowerCase() || null, current_status: f.get('current_status'), phone_number: String(f.get('phone_number') || '').trim() || null, role: f.get('role') };
+  if (!row.name) { $('mem-msg').textContent = t('e_name'); return; }
+  if (row.current_status === 'member' && !row.email) { $('mem-msg').textContent = t('e_email'); return; }
+  $('mem-msg').textContent = t('saving');
   const { error } = memEditing ? await sb.from('lab_members').update(row).eq('id', memEditing) : await sb.from('lab_members').insert(row);
-  if (error) { $('mem-msg').textContent = '저장하지 못했어요: ' + (error.code === '23505' ? '이미 등록된 이메일이에요.' : error.message); return; }
+  if (error) { $('mem-msg').textContent = t('e_save') + (error.code === '23505' ? t('e_dup') : error.message); return; }
   $('mem-dialog').close();
   await loadMembers();
 });
@@ -405,3 +466,4 @@ $('add-form').addEventListener('submit', async (e) => {
 
 $('hsearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') { state.q = e.target.value; $('search').value = e.target.value; render(); go('app'); } });
 mountHome();
+applyLang();
