@@ -197,14 +197,14 @@ const MEMBERS = [
 const STATE_STYLE = {
   '진행 중': 'background:#214132;color:#FFFDF7;',
   '이어가는 중': 'background:#E9E1C9;color:#214132;',
-  '방향 바꿈': 'background:#FFFDF7;color:#214132;border:1px solid #214132;',
+  '방향 바꿈': 'background:#FFE9C7;color:#214132;',
   '끝남': 'background:#F5F1E7;color:#7D7D69;'
 };
 const PICKS = ['GSPT1', 'TAK1_DEL', 'USP7', 'TEAD4', 'TRIB2', '기타'];
 const hs = { mod: 'inv', view: 'all', pick: 'TEAD4' };
 const pc = (v, t) => (v / t * 100).toFixed(3) + '%';
 const bs = (b) => 'left:' + pc(b[0], SW) + ';top:' + pc(b[1], SH) + ';width:' + pc(b[2], SW) + ';height:' + pc(b[3], SH) + ';';
-const CARD = 'background:#FFFDF7;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 2px #E9DCBA,0 4px 0 rgba(31,58,46,0.07)';
+const CARD = 'background:#FFFDF7;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(120,95,40,.10)';
 const JUA = "font-family:'Jua',sans-serif;";
 
 function mountHome() {
@@ -218,12 +218,12 @@ function mountHome() {
     '<p style="margin:10px 0 0;font-size:15px;color:#6A6A59">연구실 친구들이 기다리고 있어요. 눌러 보면 해당 공간으로 안내해 줘요.</p></div>' +
     '<span style="background:#FFFDF7;border-radius:22px;padding:11px 20px;font-size:13px;color:#6A6A59">친구에게 마우스를 올려 보세요</span></div>' +
     '<div id="hub-stage" style="position:relative;z-index:1;width:100%;aspect-ratio:1748/700;margin-top:-8px"><img src="./plate.png" alt="" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"></div>' +
-    '<div style="position:relative;z-index:30;padding:0 28px 22px;margin-top:-4px"><div style="background:#FFFDF7;border-radius:30px;padding:14px 24px;display:flex;align-items:center;gap:12px;font-size:15px;box-shadow:0 0 0 2px #E9DCBA,0 4px 0 rgba(31,58,46,0.07)">' +
+    '<div style="position:relative;z-index:30;padding:0 28px 22px;margin-top:-4px"><div style="background:#FFFDF7;border-radius:30px;padding:14px 24px;display:flex;align-items:center;gap:12px;font-size:15px;box-shadow:0 8px 24px rgba(120,95,40,.10)">' +
     '<span id="say-dot" style="width:14px;height:14px;border-radius:7px;flex:none"></span><span><b id="say-who" style="' + JUA + 'font-weight:400;font-size:17px"></b> <span style="color:#7D7D69">·</span> <span id="say-text"></span></span></div></div>' +
     '<div id="hmods" style="position:relative;z-index:30;padding:0 28px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px"></div></section>' +
 
     '<section aria-label="이번 주 목표" style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">' +
-    '<div style="flex:999 1 640px;min-width:0;background:#FFFDF7;border-radius:32px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 0 0 2px #E9DCBA,0 4px 0 rgba(31,58,46,0.07)">' +
+    '<div style="flex:999 1 640px;min-width:0;background:#FFFDF7;border-radius:32px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 24px rgba(120,95,40,.10)">' +
     '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div><h2 style="margin:0;' + JUA + 'font-weight:400;font-size:30px">이번 주 목표</h2>' +
     '<div style="font-size:13px;color:#7D7D69;margin-top:3px">상태는 멤버가 가볍게 바꿀 수 있어요. 기한이나 지연 표시는 없어요 (예시 화면)</div></div>' +
     '<div id="hviews" role="group" aria-label="보기" style="display:flex;background:#F6F3E9;border-radius:22px;padding:4px"></div></div>' +
@@ -231,16 +231,16 @@ function mountHome() {
 
     '<aside class="dark" style="flex:1 1 320px;max-width:400px;min-width:0;background:#2B2350;color:#FFFFFF;box-shadow:0 4px 0 rgba(43,35,80,0.18);border-radius:32px;padding:24px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">' +
     '<div><div style="' + JUA + 'font-size:24px">내 한 주 적기</div><div style="font-size:12px;color:#E6DCFF;margin-top:3px">월요일에 한 번, 한 줄이면 충분해요 (저장 기능은 준비 중)</div></div>' +
-    '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#E6DCFF">이번 주 하고 싶은 것<input type="text" placeholder="예: [프로젝트] [해보고 싶은 것]" style="height:46px;box-sizing:border-box;border-radius:16px;border:2px solid #5A4E9A;background:#3D3470;padding:0 14px;font-family:inherit;font-size:14px;color:#FFFFFF"></label>' +
+    '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#E6DCFF">이번 주 하고 싶은 것<input type="text" placeholder="예: [프로젝트] [해보고 싶은 것]" style="height:46px;box-sizing:border-box;border-radius:16px;border:none;background:#3D3470;padding:0 14px;font-family:inherit;font-size:14px;color:#FFFFFF"></label>' +
     '<div id="hpicks" role="group" aria-label="프로젝트 선택" style="display:flex;flex-wrap:wrap;gap:6px"></div>' +
     '<button type="button" style="height:46px;border-radius:23px;border:none;background:#F59A00;color:#214132;' + JUA + 'font-size:18px">저장</button>' +
     '<div style="height:1px;background:#4A3F85"></div>' +
-    '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#E6DCFF">금요일에, 하고 싶을 때만 · 이번 주 알게 된 것<input type="text" placeholder="예상 밖의 결과나 바뀐 방향도 좋아요" style="height:46px;box-sizing:border-box;border-radius:16px;border:2px solid #5A4E9A;background:#3D3470;padding:0 14px;font-family:inherit;font-size:14px;color:#FFFFFF"></label>' +
+    '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#E6DCFF">금요일에, 하고 싶을 때만 · 이번 주 알게 된 것<input type="text" placeholder="예상 밖의 결과나 바뀐 방향도 좋아요" style="height:46px;box-sizing:border-box;border-radius:16px;border:none;background:#3D3470;padding:0 14px;font-family:inherit;font-size:14px;color:#FFFFFF"></label>' +
     '<div style="background:#3D3470;border-radius:18px;padding:14px;font-size:13px;line-height:1.6;color:#F1ECFF">목표는 지도이지 계약이 아니에요. 계획이 바뀌어도 이유를 쓰지 않아도 돼요. 바뀐 방향이 다음 주의 아이디어가 돼요.</div></aside></section>' +
 
     '<section style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;justify-content:space-between">' +
     '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 id="ptitle" style="margin:0;' + JUA + 'font-weight:400;font-size:30px"></h2><span id="psub" style="font-size:13px;color:#7D7D69"></span></div>' +
-    '<button type="button" id="pcta" style="font-size:13px;color:#214132;background:#FFFDF7;border:2px solid #E9E1C9;border-radius:18px;padding:8px 16px"></button></div>' +
+    '<button type="button" id="pcta" style="font-size:13px;color:#214132;background:#FFFDF7;border:none;box-shadow:0 4px 12px rgba(120,95,40,.12);border-radius:18px;padding:9px 18px"></button></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch"><div style="flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:14px"><div id="pitems" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px"></div></div>' +
     '<aside style="flex:1 1 300px;max-width:400px;min-width:0;display:flex;flex-direction:column;gap:14px"><div style="' + CARD + ';gap:12px"><div style="' + JUA + 'font-size:20px">이번 주 한눈에</div>' +
     '<div style="display:flex;justify-content:space-between;font-size:14px;padding-top:10px;border-top:1px solid #F5F1E7"><span>등록된 항목</span><b id="stat-total">-</b></div>' +
@@ -299,7 +299,7 @@ function renderHomeData() {
   $('say-dot').style.background = cur.color; $('say-who').textContent = cur.who; $('say-text').textContent = cur.say;
   $('hmods').innerHTML = HMODS.map((m) => {
     const on = m.key === hs.mod;
-    return '<button type="button" class="hmod" data-hm="' + m.key + '" aria-pressed="' + on + '" style="display:flex;align-items:center;gap:14px;border:none;border-radius:26px;padding:16px 18px;color:#214132;background:' + m.bg + ';box-shadow:' + (on ? '0 0 0 4px #214132' : '0 4px 0 rgba(31,58,46,0.12)') + ';">' +
+    return '<button type="button" class="hmod" data-hm="' + m.key + '" aria-pressed="' + on + '" style="display:flex;align-items:center;gap:14px;border:none;border-radius:26px;padding:16px 18px;color:#214132;background:' + m.bg + ';transform:' + (on ? 'translateY(-4px)' : 'none') + ';box-shadow:' + (on ? '0 14px 26px rgba(33,65,50,.32)' : '0 6px 14px rgba(33,65,50,.10)') + ';">' +
       '<span style="width:46px;height:46px;border-radius:23px;background:#FFFDF7;display:flex;align-items:center;justify-content:center;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#214132" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + m.icon + '"/></svg></span>' +
       '<span style="text-align:left"><span style="display:block;' + JUA + 'font-size:19px">' + esc(m.label) + '</span><span style="display:block;font-size:12px;color:#59594B;margin-top:2px">' + esc(m.sub) + '</span></span></button>';
   }).join('');
@@ -311,9 +311,9 @@ function renderHomeData() {
   const seg = (on) => 'border:none;border-radius:18px;padding:0 16px;height:36px;font-size:13px;color:' + (on ? '#FFFDF7' : '#6A6A59') + ';background:' + (on ? '#214132' : 'transparent') + ';';
   $('hviews').innerHTML = [['all', '전체'], ['mine', '내 목표']].map((v) => '<button type="button" data-hv="' + v[0] + '" aria-pressed="' + (hs.view === v[0]) + '" style="' + seg(hs.view === v[0]) + '">' + v[1] + '</button>').join('');
   const list = hs.view === 'mine' ? MEMBERS.slice(0, 1) : MEMBERS;
-  $('hmembers').innerHTML = list.map((m) => '<article style="background:#F9F6F0;border:2px solid #F5F1E7;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:17px;background:' + m.color + ';color:#214132;display:flex;align-items:center;justify-content:center;' + JUA + 'font-size:16px">' + m.ini + '</span><span style="font-size:15px;font-weight:500">' + m.name + '</span></div>' +
-    m.goals.map((g) => '<div style="display:flex;flex-direction:column;gap:7px;padding-top:11px;border-top:1px solid #ECE4D0"><div style="font-size:14px;line-height:1.5">' + esc(g.text) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font-size:12px;padding:3px 10px;border-radius:12px;background:#FFFDF7;border:1px solid #E9E1C9;color:#59594B">' + esc(g.project) + '</span><span style="font-size:12px;padding:3px 10px;border-radius:12px;' + STATE_STYLE[g.state] + '">' + g.state + '</span></div></div>').join('') + '</article>').join('');
-  $('hpicks').innerHTML = PICKS.map((p) => { const on = hs.pick === p; return '<button type="button" data-hp="' + p + '" aria-pressed="' + on + '" style="border:none;border-radius:16px;padding:0 14px;height:34px;font-size:13px;background:' + (on ? '#FFFFFF' : '#3D3470') + ';color:' + (on ? '#2B2350' : '#FFFFFF') + ';box-shadow:' + (on ? 'none' : '0 0 0 2px #5A4E9A inset') + ';">' + p + '</button>'; }).join('');
+  $('hmembers').innerHTML = list.map((m) => '<article style="background:#F6F0E1;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:17px;background:' + m.color + ';color:#214132;display:flex;align-items:center;justify-content:center;' + JUA + 'font-size:16px">' + m.ini + '</span><span style="font-size:15px;font-weight:500">' + m.name + '</span></div>' +
+    m.goals.map((g) => '<div style="display:flex;flex-direction:column;gap:7px;padding-top:11px;border-top:1px solid #ECE4D0"><div style="font-size:14px;line-height:1.5">' + esc(g.text) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font-size:12px;padding:3px 10px;border-radius:12px;background:#EFE7D2;color:#59594B">' + esc(g.project) + '</span><span style="font-size:12px;padding:3px 10px;border-radius:12px;' + STATE_STYLE[g.state] + '">' + g.state + '</span></div></div>').join('') + '</article>').join('');
+  $('hpicks').innerHTML = PICKS.map((p) => { const on = hs.pick === p; return '<button type="button" data-hp="' + p + '" aria-pressed="' + on + '" style="border:none;border-radius:16px;padding:0 14px;height:34px;font-size:13px;background:' + (on ? '#FFFFFF' : '#3D3470') + ';color:' + (on ? '#2B2350' : '#FFFFFF') + ';box-shadow:' + 'none' + ';">' + p + '</button>'; }).join('');
   $('ptitle').textContent = cur.title; $('psub').textContent = cur.sub; $('pcta').textContent = cur.cta; $('pcta').disabled = !cur.go; $('pcta').style.opacity = cur.go ? '1' : '.55';
   if (cur.drawers) {
     $('pitems').innerHTML = cur.drawers.map((d) => { const n = state.items.filter((i) => i.module === d.mod).length; return '<article class="hcard" data-drawer="' + d.mod + '" style="' + CARD + '"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:20px;background:' + d.bg + ';flex:none"></span><span style="' + JUA + 'font-size:19px">' + d.title + '</span></div><div style="font-size:13px;line-height:1.6;color:#6A6A59">' + d.text + '</div><div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font-size:12px;padding:3px 11px;border-radius:12px;background:#F6F3E9;color:#59594B">' + n + '개</span></div></article>'; }).join('');
