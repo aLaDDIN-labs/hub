@@ -196,6 +196,12 @@ dialog select{border:none;border-radius:16px;padding:12px 14px;font-size:14px;ba
 <div class="mgrid" id="mem-list"></div>
 </section>
 
+<section id="view-plan" hidden style="display:flex;flex-direction:column;gap:22px">
+<div class="hero"><h1>주간 할일 · 마일스톤</h1><p>연구원별로 쌓인 할일과, 프로젝트별 마일스톤(월별 목표와 진행도)을 한눈에 봐요. 로그인한 랩 멤버만 볼 수 있어요.</p>
+<div style="margin-top:14px"><div class="seg" id="plan-tabs" role="group" aria-label="보기" style="display:inline-flex"></div></div></div>
+<div id="plan-body" style="display:flex;flex-direction:column;gap:16px"></div>
+</section>
+
 <section id="view-app" hidden style="display:flex;flex-direction:column;gap:22px">
 <div class="hero"><h1>인벤토리</h1><p>시약, 스톡, 프로토콜을 위치와 함께 찾아요. 로그인한 랩 멤버만 볼 수 있어요.</p>
 <div style="margin-top:14px"><button class="btn" type="button" id="add-btn">+ 항목 추가</button></div></div>
@@ -225,6 +231,18 @@ dialog select{border:none;border-radius:16px;padding:12px 14px;font-size:14px;ba
 <label><span data-i18n="d_role">권한</span><select name="role"><option value="member" data-i18n="r_member">일반 멤버</option><option value="admin" data-i18n="r_admin">admin (멤버 관리 가능)</option></select></label>
 <div class="msg" id="mem-msg" role="status"></div>
 <div class="actions"><button type="button" class="btn ghost" id="mem-cancel" data-i18n="cancel">취소</button><button type="submit" class="btn" style="height:40px;font-size:16px" data-i18n="save">저장</button></div>
+</form>
+</dialog>
+
+<dialog id="ms-dialog">
+<form id="ms-form">
+<h3 id="ms-title">마일스톤 추가</h3>
+<label>프로젝트<select name="project_id"></select></label>
+<label>마일스톤 (무엇을 언제까지)<input name="title" maxlength="200" placeholder="예: 후보 화합물 10종 합성" required></label>
+<div style="display:flex;gap:10px"><label style="flex:1">시작 달<select name="start_month"></select></label><label style="flex:1">목표 달<select name="target_month"></select></label></div>
+<label>현재 진행도 <b id="ms-progress-val">0%</b><input name="progress" type="range" min="0" max="100" step="5" value="0" style="padding:0;background:none"></label>
+<div class="msg" id="ms-msg" role="status"></div>
+<div class="actions"><button type="button" class="btn ghost" id="ms-del" hidden style="margin-right:auto">삭제</button><button type="button" class="btn ghost" id="ms-cancel">취소</button><button type="submit" class="btn" style="height:40px;font-size:16px">저장</button></div>
 </form>
 </dialog>
 
