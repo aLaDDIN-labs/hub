@@ -103,6 +103,19 @@ dialog input,dialog textarea{border:none;border-radius:16px;padding:12px 14px;fo
 .hmod{transition:transform .15s}.hmod:hover{transform:translateY(-2px)}
 .hcard{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.hmod{transition:none}.hmod:hover{transform:none}}
+.seg{display:flex;background:#F1E9D4;border-radius:22px;padding:4px}
+.seg button{border:none;background:transparent;border-radius:18px;height:36px;padding:0 16px;font-size:13px;color:#6A6A59}
+.seg button.on{background:var(--ink);color:#FFFDF7}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.mcard{background:var(--card);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px rgba(120,95,40,.10)}
+.mcard .top{display:flex;align-items:center;gap:12px}
+.mcard .av2{width:44px;height:44px;border-radius:22px;background:#F8D6C4;display:flex;align-items:center;justify-content:center;font-family:'Jua',sans-serif;font-size:19px;flex:none}
+.mcard .nm2{font-family:'Jua',sans-serif;font-size:19px;line-height:1.2}
+.mcard .sub2{font-size:12px;color:var(--muted)}
+.mcard a{color:var(--ink);font-size:13px;word-break:break-all}
+.mcard .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.mcard .mini{border:none;background:#F1E9D4;border-radius:16px;height:32px;padding:0 14px;font-size:12px}
+dialog select{border:none;border-radius:16px;padding:12px 14px;font-size:14px;background:#F1E9D4;color:var(--ink)}
 @media(max-width:720px){.thead,.row{grid-template-columns:70px 1fr 70px}.thead span:nth-child(3),.row>span:nth-child(3),.thead span:nth-child(5),.row>span:nth-child(5){display:none}.hero{padding:22px}.hero h1{font-size:34px}}
 </style>
 </head>
@@ -113,7 +126,7 @@ dialog input,dialog textarea{border:none;border-radius:16px;padding:12px 14px;fo
 <label id="hsearch-wrap" hidden style="flex:1 1 280px;max-width:560px;position:relative;display:block"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">검색</span>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D7D69" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:18px;top:16px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
 <input type="search" id="hsearch" placeholder="시약, 스톡, 프로토콜 검색 (Enter)" style="width:100%;height:50px;box-sizing:border-box;border-radius:25px;border:none;box-shadow:0 4px 14px rgba(120,95,40,.10);background:#FFFDF7;padding:0 18px 0 46px;font-family:inherit;font-size:14px;color:#214132"></label>
-<nav class="nav" id="nav" hidden aria-label="메뉴"><button type="button" data-view="home" class="on">홈</button><button type="button" data-view="app">인벤토리</button></nav>
+<nav class="nav" id="nav" hidden aria-label="메뉴"><button type="button" data-view="home" class="on">홈</button><button type="button" data-view="app">인벤토리</button><button type="button" data-view="members">멤버</button></nav>
 <div class="user" id="userbox" hidden><span class="av" id="user-letter">A</span><span id="user-name"></span><button type="button" id="logout-btn">로그아웃</button></div>
 </header>
 
@@ -143,6 +156,13 @@ dialog input,dialog textarea{border:none;border-radius:16px;padding:12px 14px;fo
 
 <section id="view-home" hidden><div id="home-root" style="display:flex;flex-direction:column;gap:22px"></div></section>
 
+<section id="view-members" hidden style="display:flex;flex-direction:column;gap:22px">
+<div class="hero"><h1>랩 멤버</h1><p>현재 멤버와 졸업생의 연락처를 모아 둔 목록이에요. 이 목록은 로그인한 랩 멤버만 볼 수 있어요.</p>
+<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" id="mem-add" hidden>+ 멤버 추가</button><span class="muted" id="mem-note" style="font-size:13px"></span></div></div>
+<div class="bar"><div class="seg" id="mem-filter" role="group" aria-label="보기"><button type="button" data-f="member" class="on">현재 멤버</button><button type="button" data-f="alumni">졸업생</button><button type="button" data-f="all">전체</button></div><input type="search" id="mem-search" placeholder="이름, 별명, 이메일 검색" aria-label="멤버 검색"></div>
+<div class="mgrid" id="mem-list"></div>
+</section>
+
 <section id="view-app" hidden style="display:flex;flex-direction:column;gap:22px">
 <div class="hero"><h1>인벤토리</h1><p>시약, 스톡, 프로토콜을 위치와 함께 찾아요. 로그인한 랩 멤버만 볼 수 있어요.</p>
 <div style="margin-top:14px"><button class="btn" type="button" id="add-btn">+ 항목 추가</button></div></div>
@@ -158,6 +178,20 @@ dialog input,dialog textarea{border:none;border-radius:16px;padding:12px 14px;fo
 </section>
 </main>
 </div>
+
+<dialog id="mem-dialog">
+<form id="mem-form">
+<h3 id="mem-title">멤버 추가</h3>
+<label>이름<input name="name" required maxlength="60"></label>
+<label>별명 (nickname)<input name="nickname" maxlength="40" placeholder="예: 알라딘"></label>
+<label>이메일 (현재 멤버는 필수 · 로그인에 쓰는 주소)<input name="email" type="email" maxlength="120"></label>
+<label>현재 상태<select name="current_status"><option value="member">현재 멤버</option><option value="alumni">졸업생</option></select></label>
+<label>전화번호<input name="phone_number" maxlength="30" placeholder="010-0000-0000"></label>
+<label>권한<select name="role"><option value="member">일반 멤버</option><option value="admin">admin (멤버 관리 가능)</option></select></label>
+<div class="msg" id="mem-msg" role="status"></div>
+<div class="actions"><button type="button" class="btn ghost" id="mem-cancel">취소</button><button type="submit" class="btn" style="height:40px;font-size:16px">저장</button></div>
+</form>
+</dialog>
 
 <dialog id="add-dialog">
 <form id="add-form">

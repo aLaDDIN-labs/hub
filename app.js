@@ -24,14 +24,14 @@ function icon(path, size) {
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="#214132" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>';
 }
 function show(id) {
-  ['view-login', 'view-denied', 'view-home', 'view-app'].forEach((v) => { $(v).hidden = v !== id; });
-  const inApp = id === 'view-home' || id === 'view-app';
+  ['view-login', 'view-denied', 'view-home', 'view-app', 'view-members'].forEach((v) => { $(v).hidden = v !== id; });
+  const inApp = id === 'view-home' || id === 'view-app' || id === 'view-members';
   $('nav').hidden = !inApp;
   $('userbox').hidden = !inApp;
   $('hsearch-wrap').hidden = !inApp;
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', 'view-' + b.dataset.view === id));
 }
-function go(view) { show('view-' + view); if (view === 'home') renderHomeData(); }
+function go(view) { show('view-' + view); if (view === 'home') renderHomeData(); if (view === 'members') renderMembers(); }
 $('nav').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) go(b.dataset.view); });
 
 /* ---------- 로그인 ---------- */
@@ -69,11 +69,11 @@ async function boot(session) {
   if (mem.error || mem.data !== true) { $('denied-email').textContent = session.user.email || ''; show('view-denied'); return; }
   const adm = await sb.rpc('is_lab_admin');
   state.isAdmin = adm.data === true;
-  const me = await sb.from('lab_members').select('display_name').eq('email', (session.user.email || '').toLowerCase()).maybeSingle();
-  state.name = (me.data && me.data.display_name) || (session.user.email || '').split('@')[0];
+  const me = await sb.from('lab_members').select('name,nickname').eq('email', (session.user.email || '').toLowerCase()).maybeSingle();
+  state.name = (me.data && (me.data.nickname || me.data.name)) || (session.user.email || '').split('@')[0];
   $('user-name').textContent = state.name + '님';
   $('user-letter').textContent = state.name.charAt(0).toUpperCase();
-  await loadItems();
+  await Promise.all([loadItems(), loadMembers()]);
   if (!state.started) { state.started = true; go('home'); }
 }
 sb.auth.onAuthStateChange((_evt, session) => { setTimeout(() => boot(session), 0); });
@@ -323,6 +323,69 @@ function renderHomeData() {
   $('stat-total').textContent = state.items.length + '개';
 }
 function renderHome() { renderHomeData(); }
+
+/* ---------- 멤버 ---------- */
+state.members = []; state.mf = 'member'; state.mq = '';
+async function loadMembers() {
+  const { data, error } = await sb.from('lab_members').select('*').order('name', { ascending: true });
+  if (error) { $('mem-note').textContent = '멤버 목록을 불러오지 못했어요: ' + error.message; return; }
+  state.members = data || [];
+  renderMembers();
+}
+function renderMembers() {
+  $('mem-add').hidden = !state.isAdmin;
+  document.querySelectorAll('#mem-filter button').forEach((b) => b.classList.toggle('on', b.dataset.f === state.mf));
+  const q = state.mq.trim().toLowerCase();
+  const rows = state.members.filter((m) => (state.mf === 'all' || m.current_status === state.mf) && (!q || [m.name, m.nickname, m.email || ''].join(' ').toLowerCase().includes(q)));
+  const cnt = (s) => state.members.filter((m) => m.current_status === s).length;
+  $('mem-note').textContent = '현재 ' + cnt('member') + '명 · 졸업생 ' + cnt('alumni') + '명';
+  $('mem-list').innerHTML = rows.length ? rows.map((m) => {
+    const title = m.nickname ? esc(m.name || '') + ' <span class="sub2">(' + esc(m.nickname) + ')</span>' : esc(m.name || m.email || '');
+    const adm = m.role === 'admin' ? '<span class="chip warm">admin</span>' : '';
+    const st = m.current_status === 'alumni' ? '<span class="chip">졸업생</span>' : '<span class="chip">현재 멤버</span>';
+    const phone = m.phone_number ? '<div class="sub2">' + esc(m.phone_number) + '</div>' : '';
+    const ctl = state.isAdmin ? '<div class="row2"><button type="button" class="mini" data-medit="' + esc(m.id) + '">수정</button><button type="button" class="mini" data-mdel="' + esc(m.id) + '">삭제</button></div>' : '';
+    return '<article class="mcard"><div class="top"><span class="av2">' + esc((m.nickname || m.name || m.email || '?').charAt(0).toUpperCase()) + '</span><div><div class="nm2">' + title + '</div><div style="display:flex;gap:6px;margin-top:4px">' + st + adm + '</div></div></div>' +
+      (m.email ? '<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a>' : '') + phone + ctl + '</article>';
+  }).join('') : '<div class="muted" style="font-size:13px">해당하는 멤버가 없어요.</div>';
+}
+$('mem-filter').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { state.mf = b.dataset.f; renderMembers(); } });
+$('mem-search').addEventListener('input', (e) => { state.mq = e.target.value; renderMembers(); });
+let memEditing = null;
+function openMember(m) {
+  memEditing = m ? m.id : null;
+  $('mem-title').textContent = m ? '멤버 수정' : '멤버 추가';
+  $('mem-msg').textContent = '';
+  const f = $('mem-form'); f.reset();
+  if (m) { f.name.value = m.name || ''; f.nickname.value = m.nickname || ''; f.email.value = m.email || ''; f.current_status.value = m.current_status; f.phone_number.value = m.phone_number || ''; f.role.value = m.role; }
+  $('mem-dialog').showModal();
+}
+$('mem-add').addEventListener('click', () => openMember(null));
+$('mem-cancel').addEventListener('click', () => $('mem-dialog').close());
+$('mem-list').addEventListener('click', async (e) => {
+  const ed = e.target.closest('[data-medit]');
+  if (ed) { openMember(state.members.find((m) => m.id === ed.dataset.medit)); return; }
+  const dl = e.target.closest('[data-mdel]');
+  if (dl) {
+    const m = state.members.find((x) => x.id === dl.dataset.mdel);
+    if (!m || !confirm('"' + (m.name || m.email || '') + '" 멤버를 삭제할까요?\n삭제하면 이 사람은 더 이상 Hub에 들어올 수 없어요.')) return;
+    const { error } = await sb.from('lab_members').delete().eq('id', m.id);
+    if (error) { alert('삭제하지 못했어요: ' + error.message); return; }
+    await loadMembers();
+  }
+});
+$('mem-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = new FormData($('mem-form'));
+  const row = { name: String(f.get('name') || '').trim(), nickname: String(f.get('nickname') || '').trim() || null, email: String(f.get('email') || '').trim().toLowerCase() || null, current_status: f.get('current_status'), phone_number: String(f.get('phone_number') || '').trim() || null, role: f.get('role') };
+  if (!row.name) { $('mem-msg').textContent = '이름을 적어 주세요.'; return; }
+  if (row.current_status === 'member' && !row.email) { $('mem-msg').textContent = '현재 멤버는 이메일이 필요해요. (로그인에 쓰는 주소)'; return; }
+  $('mem-msg').textContent = '저장하는 중이에요…';
+  const { error } = memEditing ? await sb.from('lab_members').update(row).eq('id', memEditing) : await sb.from('lab_members').insert(row);
+  if (error) { $('mem-msg').textContent = '저장하지 못했어요: ' + (error.code === '23505' ? '이미 등록된 이메일이에요.' : error.message); return; }
+  $('mem-dialog').close();
+  await loadMembers();
+});
 
 /* ---------- 항목 추가 ---------- */
 $('add-btn').addEventListener('click', () => { $('add-title').textContent = current().label + ' 추가'; $('add-msg').textContent = ''; $('add-form').reset(); $('add-dialog').showModal(); });
