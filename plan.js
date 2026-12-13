@@ -42,27 +42,38 @@ export function planTasksHtml() {
   }).join('');
 }
 export const MONTHS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+function ownerBadge(id) {
+  const m = id ? memberById(id) : null;
+  const nm = m ? (m.nickname || pname(m)) : '';
+  return '<span title="' + esc(nm ? nm + ' 님이 올림' : '') + '" style="flex:none;width:22px;height:22px;border-radius:11px;background:' + (id ? avColor(id) : '#EFE7D2') + ';display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#214132">' + esc(m ? avLetter(m) : '·') + '</span>';
+}
 export function planMilesHtml() {
   const y = state.planYear; const nowM = (new Date().getFullYear() === y) ? new Date().getMonth() + 1 : 0;
-  const list = state.miles.filter((x) => x.year === y);
+  const mf = state.msFilter;
+  const yearAll = state.miles.filter((x) => x.year === y);
+  const list = mf === 'all' ? yearAll : yearAll.filter((x) => x.created_by === mf);
+  const owners = [...new Set(yearAll.map((x) => x.created_by).filter(Boolean))].filter((id) => id !== state.meId);
+  const chips = [['all', '전체']].concat(state.meId ? [[state.meId, '내 마일스톤']] : []).concat(owners.map((id) => { const m = memberById(id); return [id, m ? (m.nickname || pname(m)) : '?']; }));
+  const fbar = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + chips.map((c) => '<button type="button" data-mf="' + c[0] + '" aria-pressed="' + (mf === c[0]) + '" style="border:none;border-radius:16px;height:32px;padding:0 14px;font-size:12px;background:' + (mf === c[0] ? '#214132' : '#F1E9D4') + ';color:' + (mf === c[0] ? '#FFFDF7' : '#214132') + '">' + esc(c[1]) + '</button>').join('') + '</div>';
   const ctl = '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div class="seg"><button type="button" data-py="-1" aria-label="이전 해">◀</button><button type="button" disabled style="color:#214132;font-weight:700;padding:0 10px">' + y + '</button><button type="button" data-py="1" aria-label="다음 해">▶</button></div><button type="button" class="btn" id="ms-add" style="height:40px;font-size:15px">+ 마일스톤</button>' +
     (state.isAdmin ? '<span style="display:flex;gap:6px;margin-left:auto"><input id="proj-new" maxlength="40" placeholder="새 프로젝트 이름" aria-label="새 프로젝트 이름" style="height:40px;border:none;border-radius:20px;padding:0 14px;background:#F1E9D4;font-size:13px"><button type="button" class="btn ghost" id="proj-add">프로젝트 추가</button></span>' : '') + '</div>';
   const grid = 'display:grid;grid-template-columns:minmax(150px,200px) repeat(12,minmax(48px,1fr));align-items:center';
   const lines = 'background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),#EFE7D2 calc(100%/12 - 1px),#EFE7D2 calc(100%/12))';
   const header = '<div style="' + grid + ';position:sticky;top:0"><div></div>' + MONTHS.map((m, i) => '<div style="text-align:center;font-size:12px;padding:6px 0;color:' + (i + 1 === nowM ? '#214132;font-weight:700;background:#FFE9C7;border-radius:10px' : '#7D7D69') + '">' + m + '월</div>').join('') + '</div>';
-  const projs = state.projects.filter((p) => list.some((x) => x.project_id === p.id) || (p.name !== '기타' && (!p.owner_id || p.owner_id === state.meId)));
+  const projs = state.projects.filter((p) => list.some((x) => x.project_id === p.id) || (mf === 'all' && p.name !== '기타' && (!p.owner_id || p.owner_id === state.meId)));
   const rows = projs.map((p) => {
     const ms = list.filter((x) => x.project_id === p.id);
     const avg = ms.length ? Math.round(ms.reduce((a, x) => a + x.progress, 0) / ms.length) : null;
     let h = '<div style="display:flex;align-items:baseline;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #ECE4D0"><span style="font-family:var(--hf);font-weight:600;font-size:18px">' + esc(p.name) + '</span><span class="muted" style="font-size:12px">' + (avg === null ? '마일스톤 없음' : '평균 진행 ' + avg + '%') + '</span></div>';
-    h += ms.map((x) => '<div style="' + grid + ';margin-top:6px"><button type="button" data-ms="' + x.id + '" title="눌러서 수정" style="text-align:left;border:none;background:none;font-size:13px;line-height:1.35;padding:6px 8px 6px 0;color:#214132">' + esc(x.title) + '</button>' +
-      '<div style="grid-column:2 / span 12;display:grid;grid-template-columns:repeat(12,1fr);height:34px;' + lines + '"><button type="button" data-ms="' + x.id + '" aria-label="' + esc(x.title) + ' 진행 ' + x.progress + '%" style="grid-column:' + x.start_month + ' / ' + (x.target_month + 1) + ';border:none;padding:0;margin:4px 2px;border-radius:14px;background:#F1E9D4;position:relative;overflow:hidden;text-align:left"><span style="position:absolute;inset:0;width:' + x.progress + '%;background:' + (x.progress >= 100 ? '#214132' : '#F59A00') + ';border-radius:14px"></span><span style="position:relative;font-size:12px;font-weight:600;padding:0 10px;color:' + (x.progress >= 100 || x.progress > 55 ? '#FFFDF7' : '#214132') + '">' + x.progress + '% · ~' + x.target_month + '월</span></button></div></div>').join('');
+    h += ms.map((x) => '<div style="' + grid + ';margin-top:6px"><button type="button" data-ms="' + x.id + '" title="눌러서 수정" style="text-align:left;border:none;background:none;font-size:13px;line-height:1.35;padding:6px 8px 6px 0;color:#214132;display:flex;align-items:center;gap:8px">' + ownerBadge(x.created_by) + '<span>' + esc(x.title) + '</span></button>' +
+      '<div style="grid-column:2 / span 12;display:grid;grid-template-columns:repeat(12,1fr);height:34px;' + lines + '"><button type="button" data-ms="' + x.id + '" aria-label="' + esc(x.title) + ' 진행 ' + x.progress + '%" style="grid-column:' + x.start_month + ' / ' + (x.target_month + 1) + ';border:none;padding:0;margin:4px 2px;border-radius:14px;background:#F1E9D4;position:relative;overflow:hidden;text-align:left"><span style="position:absolute;inset:0;width:' + x.progress + '%;min-width:' + (x.progress > 0 ? '14px' : '0') + ';background:' + (x.progress >= 100 ? '#214132' : '#F59A00') + ';border-radius:14px"></span><span style="position:relative;font-size:12px;font-weight:600;padding:0 10px;white-space:nowrap;line-height:26px;color:' + (x.progress >= 100 || x.progress > 55 ? '#FFFDF7' : '#214132') + '">' + x.progress + '%' + (x.target_month > x.start_month ? ' · ~' + x.target_month + '월' : '') + '</span></button></div></div>').join('');
     return h;
   }).join('');
-  return '<article class="card" style="display:flex;flex-direction:column;gap:6px">' + ctl + '<div style="overflow-x:auto;margin-top:8px"><div style="min-width:820px">' + header + (rows || '<div class="muted" style="padding:12px">프로젝트가 아직 없어요.</div>') + '</div></div><div class="muted" style="font-size:12px;margin-top:6px">막대는 시작~목표 달 구간이고, 채워진 정도가 현재 진행도예요. 막대를 누르면 수정할 수 있어요.</div></article>';
+  return '<article class="card" style="display:flex;flex-direction:column;gap:6px">' + ctl + fbar + '<div style="overflow-x:auto;margin-top:8px"><div style="min-width:820px">' + header + (rows || '<div class="muted" style="padding:12px">프로젝트가 아직 없어요.</div>') + '</div></div><div class="muted" style="font-size:12px;margin-top:6px">막대는 시작~목표 달 구간이고, 채워진 정도가 현재 진행도예요. 막대를 누르면 수정할 수 있어요.</div></article>';
 }
 $('plan-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-pt]'); if (b) { state.planTab = b.dataset.pt; renderPlan(); } });
 $('plan-body').addEventListener('click', async (e) => {
+  const mfb = e.target.closest('[data-mf]'); if (mfb) { state.msFilter = mfb.dataset.mf; return renderPlan(); }
   const pm = e.target.closest('[data-pm]'); if (pm) { state.planMember = pm.dataset.pm; return renderPlan(); }
   const tg = e.target.closest('[data-tg]'); if (tg) return toggleTask(tg.dataset.tg);
   const py = e.target.closest('[data-py]'); if (py) { state.planYear += Number(py.dataset.py); return renderPlan(); }
