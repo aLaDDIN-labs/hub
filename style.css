@@ -128,6 +128,7 @@ dialog input,dialog textarea{border:none;border-radius:16px;padding:12px 14px;fo
 @keyframes hop{0%{transform:translateY(0) scale(1.05,.93)}35%{transform:translateY(-28px) scale(.96,1.06)}65%{transform:translateY(0) scale(1.05,.95)}82%{transform:translateY(-7px)}100%{transform:none}}
 @keyframes jump{0%{transform:translateY(0) scale(1.06,.9)}30%{transform:translateY(-46px) rotate(-6deg) scale(.95,1.08)}60%{transform:translateY(0) rotate(4deg) scale(1.06,.94)}80%{transform:translateY(-10px) rotate(-2deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.char,.float,.char:hover,.char.jump,.char.hov{animation:none;translate:none}}
+.dark input:focus{background:#4A3F85!important;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .dark input::placeholder{color:#CFC6F2;opacity:1}
 .dark button:focus-visible,.dark input:focus-visible{outline-color:#fff}
 .hmod{transition:transform .15s}.hmod:hover{transform:translateY(-2px)}
