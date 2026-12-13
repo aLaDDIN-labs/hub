@@ -1,10 +1,9 @@
-import { addNote } from './weekly.js';
 import { $ } from './core.js';
 import { esc, icon, state } from './core.js';
 import { t } from './i18n.js';
 import { render } from './inventory.js';
 import { go } from './nav.js';
-import { addProject, addTask, deleteProject, deleteTask, renderWeek, toggleTask } from './weekly.js';
+import { bindWeekly, renderWeek, weeklySectionHtml } from './weekly.js';
 
 /* ---------- 홈 (디자인 보드 Hub를 그대로 옮김) ---------- */
 export const HMODS = [
@@ -20,21 +19,21 @@ export const HMODS = [
       { title: 'Protocols', text: '버전이 있는 실험 프로토콜을 모아 둬요.', bg: '#DDE8C3', mod: 'protocol' } ] },
   { key: 'cmp', label: '계산 결과', sub: '도킹 · MD · 스코어링', bg: '#9CC9AE', icon: 'M13 2L4 14h7l-1 8 9-12h-7l1-8z',
     who: 'Spark', color: '#3F8A63', say: '계산이 돌고 있어요. 끝난 결과부터 보여 줄게요!',
-    title: '계산 결과', sub: 'RunPod와 랩 서버 기록 (예시 화면 · 준비 중)', cta: '준비 중', hotName: '계산 결과',
+    title: '계산 결과', sub: 'RunPod와 랩 서버 기록 (예시 화면 · 준비 중)', cta: '계산 결과 열기', go: 'cmp', hotName: '계산 결과',
     items: [
       { title: '[작업 이름]', text: '도킹 · 랩 서버 · 실행 중', tag: '실행 중', bg: '#D6E6D2' },
       { title: '[작업 이름]', text: 'MD · RunPod · 완료', tag: '완료', bg: '#D6E6D2' },
       { title: '[작업 이름]', text: '스코어링 · 랩 서버 · 대기', tag: '대기', bg: '#D6E6D2' } ] },
   { key: 'note', label: '랩노트 위키', sub: '노트 검색 · 질문', bg: '#7FB5B0', icon: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
     who: 'Owly', color: '#3F7F72', say: '노트에서 찾고 싶은 게 있으면 물어보세요!',
-    title: '랩노트 위키', sub: '최근 노트 (예시 화면 · 준비 중)', cta: '준비 중', hotName: '랩노트 위키',
+    title: '랩노트 위키', sub: '최근 노트 (예시 화면 · 준비 중)', cta: '랩노트 위키 열기', go: 'note', hotName: '랩노트 위키',
     items: [
       { title: 'BLI kinetics · TEAD4_plate01', text: '2026-12-10 · 화합물 여섯 개를 피팅했고 서명 후 검토를 기다려요.', tag: 'BLI', bg: '#EDE8D4' },
       { title: '[노트 제목]', text: '[작성일] · [요약 한 줄]', tag: '자유 작성', bg: '#EDE8D4' },
       { title: '[노트 제목]', text: '[작성일] · [요약 한 줄]', tag: 'FP assay', bg: '#EDE8D4' } ] },
   { key: 'chat', label: '프로젝트 채널', sub: '프로젝트별 대화', bg: '#A9D08C', icon: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
     who: 'Chatty', color: '#4B9A5A', say: '오늘 새 이야기가 있어요. 채널을 열어 볼까요?',
-    title: '프로젝트 채널', sub: '이번 주 현황과 프로젝트 단계 (채널 대화는 예시 · 준비 중)', cta: '이번 주 현황 열기', go: 'status', hotName: '프로젝트 채널',
+    title: '프로젝트 채널', sub: '이번 주 목표 · 마일스톤 · 할일 (채널 대화는 예시 · 준비 중)', cta: '프로젝트 채널 열기', go: 'channel', hotName: '프로젝트 채널',
     items: [
       { title: '# TEAD4', text: '[멤버] · [최근 메시지 한 줄]', tag: '새 글 [N]', bg: '#DDEBD0' },
       { title: '# GSPT1', text: '[멤버] · [최근 메시지 한 줄]', tag: '새 글 [N]', bg: '#DDEBD0' },
@@ -78,26 +77,7 @@ export function mountHome() {
     '<span id="say-dot" style="width:14px;height:14px;border-radius:7px;flex:none"></span><span><b id="say-who" style="' + JUA + 'font-weight:400;font-size:17px"></b> <span style="color:#7D7D69">·</span> <span id="say-text"></span></span></div></div>' +
     '<div id="hmods" style="position:relative;z-index:30;padding:0 28px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px"></div></section>' +
 
-    '<section aria-label="이번 주 목표" style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">' +
-    '<div style="flex:999 1 640px;min-width:0;background:#FFFDF7;border-radius:32px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 24px rgba(120,95,40,.10)">' +
-    '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div><h2 style="margin:0;' + JUA + 'font-weight:400;font-size:30px">이번 주 목표</h2>' +
-    '<div id="wk-sub" style="font-size:13px;color:#7D7D69;margin-top:3px"></div></div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" id="status-link" style="font-size:13px;color:#214132;background:#F6F3E9;border:none;border-radius:18px;padding:0 16px;height:44px">이번 주 현황 →</button><button type="button" id="plan-link" style="font-size:13px;color:#214132;background:#F6F3E9;border:none;border-radius:18px;padding:0 16px;height:44px">전체 계획 보기 →</button>' +
-    '<div id="hviews" role="group" aria-label="보기" style="display:flex;background:#F6F3E9;border-radius:22px;padding:4px"></div></div></div>' +
-    '<div id="hmembers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px"></div></div>' +
-
-    '<aside class="dark" style="flex:1 1 320px;max-width:400px;min-width:0;background:#2B2350;color:#FFFFFF;box-shadow:0 4px 0 rgba(43,35,80,0.18);border-radius:32px;padding:24px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box">' +
-    '<div><div style="' + JUA + 'font-size:24px">내 한 주 적기</div><div style="font-size:12px;color:#E6DCFF;margin-top:3px">월요일에 한 번, 한 줄이면 충분해요 (여러 개 추가할 수 있어요)</div></div>' +
-    '<div style="font-size:13px;color:#E6DCFF">프로젝트</div>' +
-    '<div id="hpicks" role="group" aria-label="프로젝트 선택" style="display:flex;flex-wrap:wrap;gap:6px"></div>' +
-    '<div id="pp-row" hidden style="display:flex;gap:8px"><input id="pp-input" type="text" maxlength="40" placeholder="내 프로젝트 이름 (나만 지울 수 있어요)" aria-label="새 프로젝트 이름" style="flex:1;min-width:0;height:42px;box-sizing:border-box;border-radius:16px;border:none;background:#3D3470;padding:0 14px;font-family:inherit;font-size:14px;color:#FFFFFF"><button type="button" id="pp-add" style="height:42px;border-radius:21px;border:none;background:#FFD9A0;color:#214132;font-size:14px;font-weight:600;padding:0 16px;flex:none">만들기</button></div>' +
-    '<div style="display:flex;gap:8px"><input id="wk-input" type="text" maxlength="200" placeholder="이번 주 하고 싶은 것" aria-label="이번 주 하고 싶은 것" style="flex:1;min-width:0;height:46px;box-sizing:border-box;border-radius:16px;border:none;background:#3D3470;padding:0 14px;font-family:inherit;font-size:14px;color:#FFFFFF"><button type="button" id="wk-add" style="height:46px;border-radius:23px;border:none;background:#F59A00;color:#214132;' + JUA + 'font-size:16px;padding:0 20px;flex:none">추가</button></div>' +
-    '<div id="wk-msg" role="status" style="font-size:12px;color:#FFD9A0"></div>' +
-    '<div id="wk-mine" style="display:flex;flex-direction:column;gap:8px"></div>' +
-    '<div style="height:1px;background:#4A3F85"></div>' +
-    '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#E6DCFF">금요일에, 하고 싶을 때만 · 이번 주 알게 된 것 (Enter로 저장 · 선택한 프로젝트에 붙어요)<input id="wn-input" type="text" maxlength="300" placeholder="예상 밖의 결과나 바뀐 방향도 좋아요" style="height:46px;box-sizing:border-box;border-radius:16px;border:none;background:#3D3470;padding:0 14px;font-family:inherit;font-size:14px;color:#FFFFFF"></label>' +
-    '<div style="background:#3D3470;border-radius:18px;padding:14px;font-size:13px;line-height:1.6;color:#F1ECFF">목표는 지도이지 계약이 아니에요. 계획이 바뀌어도 이유를 쓰지 않아도 돼요. 바뀐 방향이 다음 주의 아이디어가 돼요.</div></aside></section>' +
-
+    weeklySectionHtml('h', '<button type="button" data-go="channel" style="font-size:13px;color:#214132;background:#F6F3E9;border:none;border-radius:18px;padding:0 16px;height:44px">프로젝트 채널 →</button>') +
     '<section style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;justify-content:space-between">' +
     '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h2 id="ptitle" style="margin:0;' + JUA + 'font-weight:400;font-size:30px"></h2><span id="psub" style="font-size:13px;color:#7D7D69"></span></div>' +
     '<button type="button" id="pcta" style="font-size:13px;color:#214132;background:#FFFDF7;border:none;box-shadow:0 4px 12px rgba(120,95,40,.12);border-radius:18px;padding:9px 18px"></button></div>' +
@@ -129,9 +109,6 @@ export function mountHome() {
     d.addEventListener('animationend', () => d.classList.remove('jump'));
     st.appendChild(d);
   });
-  $('pp-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addProject(); } });
-  $('wn-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addNote(); } });
-  $('wk-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addTask(); } });
   const hero = $('hub-hero');
   hero.addEventListener('pointermove', (e) => {
     const r = st.getBoundingClientRect();
@@ -140,22 +117,18 @@ export function mountHome() {
   });
   hero.addEventListener('pointerleave', () => { st.style.setProperty('--px', '0'); st.style.setProperty('--py', '0'); });
 
+  root.addEventListener('mouseover', (e) => {
+    const t2 = e.target.closest('.hot,[data-hm]'); if (!t2) return;
+    const k = t2.dataset.k || t2.dataset.hm; if (k && k !== hs.mod) choose(k);
+  });
   root.addEventListener('click', (e) => {
-    const hot = e.target.closest('.hot'); if (hot) return choose(hot.dataset.k);
-    const mod = e.target.closest('[data-hm]'); if (mod) return choose(mod.dataset.hm);
-    const vw = e.target.closest('[data-hv]'); if (vw) { hs.view = vw.dataset.hv; return renderHomeData(); }
-    const pk = e.target.closest('[data-hp]'); if (pk) { hs.pick = pk.dataset.hp; return renderHomeData(); }
-    const tg = e.target.closest('[data-tg]'); if (tg) return toggleTask(tg.dataset.tg);
-    const dl = e.target.closest('[data-tdel]'); if (dl) return deleteTask(dl.dataset.tdel);
-    if (e.target.closest('[data-pnew]')) { const r = $('pp-row'); r.hidden = !r.hidden; if (!r.hidden) $('pp-input').focus(); return; }
-    const pd = e.target.closest('[data-pdel]'); if (pd) return deleteProject(pd.dataset.pdel);
-    if (e.target.closest('#pp-add')) return addProject();
-    if (e.target.closest('#wk-add')) return addTask();
-    if (e.target.closest('#plan-link')) return go('plan');
-    if (e.target.closest('#status-link')) return go('status');
+    const t2 = e.target.closest('.hot,[data-hm]');
+    if (t2) { const k = t2.dataset.k || t2.dataset.hm; const m = HMODS.find((x) => x.key === k); hs.mod = k; if (m && m.go) return go(m.go); return choose(k); }
+    const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
     const dr = e.target.closest('[data-drawer]'); if (dr) { state.mod = dr.dataset.drawer; state.sel = null; state.q = ''; $('search').value = ''; render(); return go('app'); }
     if (e.target.closest('#pcta')) { const cur = HMODS.find((x) => x.key === hs.mod); if (cur.go) go(cur.go); }
   });
+  bindWeekly(root);
 }
 export function choose(key) {
   hs.mod = key;
@@ -179,8 +152,6 @@ export function renderHomeData() {
     if (img) img.style.filter = m.key === hs.mod ? 'drop-shadow(0 0 14px rgba(255,255,255,0.95))' : '';
     if (chip) chip.style.opacity = m.key === hs.mod ? '1' : '';
   });
-  const seg = (on) => 'border:none;border-radius:18px;padding:0 16px;height:36px;font-size:13px;color:' + (on ? '#FFFDF7' : '#6A6A59') + ';background:' + (on ? '#214132' : 'transparent') + ';';
-  $('hviews').innerHTML = [['all', '전체'], ['mine', '내 목표']].map((v) => '<button type="button" data-hv="' + v[0] + '" aria-pressed="' + (hs.view === v[0]) + '" style="' + seg(hs.view === v[0]) + '">' + v[1] + '</button>').join('');
   renderWeek();
   $('ptitle').textContent = cur.title; $('psub').textContent = cur.sub; $('pcta').textContent = cur.cta; $('pcta').disabled = !cur.go; $('pcta').style.opacity = cur.go ? '1' : '.55';
   if (cur.drawers) {

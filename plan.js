@@ -2,25 +2,10 @@ import { $ } from './core.js';
 import { esc, sb, state } from './core.js';
 import { t } from './i18n.js';
 import { avLetter, pname } from './members.js';
-import { avColor, loadProjects, memberById, pickable, projName, statusBtn, toggleTask, weekKey, weekLabel } from './weekly.js';
+import { refreshChannel } from './channel.js';
+import { avColor, loadProjects, memberById, pickable, projName, statusBtn, weekKey, weekLabel } from './weekly.js';
 
 /* ---------- 계획 화면 : 연구원별 누적 할일 + 프로젝트 마일스톤 ---------- */
-export async function openPlan() {
-  $('plan-body').innerHTML = '<div class="muted" style="padding:12px">불러오는 중…</div>';
-  const [t, m] = await Promise.all([
-    sb.from('weekly_tasks').select('id,member_id,week_start,project_id,title,status,created_at').order('week_start', { ascending: false }).order('created_at').limit(3000),
-    sb.from('milestones').select('*').order('start_month'),
-    loadProjects()
-  ]);
-  state.allTasks = t.data || []; state.miles = m.data || [];
-  if (!state.planMember) state.planMember = state.meId || 'all';
-  renderPlan();
-}
-export const PSEG = (on) => 'border:none;border-radius:18px;padding:0 16px;height:36px;font-size:13px;color:' + (on ? '#FFFDF7' : '#6A6A59') + ';background:' + (on ? '#214132' : 'transparent') + ';';
-export function renderPlan() {
-  $('plan-tabs').innerHTML = [['tasks', '연구원별 할일'], ['ms', '프로젝트 마일스톤']].map((x) => '<button type="button" data-pt="' + x[0] + '" aria-pressed="' + (state.planTab === x[0]) + '" style="' + PSEG(state.planTab === x[0]) + '">' + x[1] + '</button>').join('');
-  $('plan-body').innerHTML = state.planTab === 'tasks' ? planTasksHtml() : planMilesHtml();
-}
 export function planTasksHtml() {
   const byM = new Map();
   state.allTasks.forEach((x) => { if (!byM.has(x.member_id)) byM.set(x.member_id, []); byM.get(x.member_id).push(x); });
@@ -71,21 +56,21 @@ export function planMilesHtml() {
   }).join('');
   return '<article class="card" style="display:flex;flex-direction:column;gap:6px">' + ctl + fbar + '<div style="overflow-x:auto;margin-top:8px"><div style="min-width:820px">' + header + (rows || '<div class="muted" style="padding:12px">프로젝트가 아직 없어요.</div>') + '</div></div><div class="muted" style="font-size:12px;margin-top:6px">막대는 시작~목표 달 구간이고, 채워진 정도가 현재 진행도예요. 막대를 누르면 수정할 수 있어요.</div></article>';
 }
-$('plan-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-pt]'); if (b) { state.planTab = b.dataset.pt; renderPlan(); } });
-$('plan-body').addEventListener('click', async (e) => {
-  const mfb = e.target.closest('[data-mf]'); if (mfb) { state.msFilter = mfb.dataset.mf; return renderPlan(); }
-  const pm = e.target.closest('[data-pm]'); if (pm) { state.planMember = pm.dataset.pm; return renderPlan(); }
-  const tg = e.target.closest('[data-tg]'); if (tg) return toggleTask(tg.dataset.tg);
-  const py = e.target.closest('[data-py]'); if (py) { state.planYear += Number(py.dataset.py); return renderPlan(); }
-  if (e.target.closest('#ms-add')) return openMs(null);
-  const ms = e.target.closest('[data-ms]'); if (ms) return openMs(state.miles.find((x) => x.id === ms.dataset.ms));
-  if (e.target.closest('#proj-add')) {
-    const name = $('proj-new').value.trim(); if (!name) return;
-    const { error } = await sb.from('projects').insert({ name, sort: 100 });
-    if (error) { $('proj-new').value = ''; $('proj-new').placeholder = error.code === '23505' ? '이미 있는 이름이에요' : '추가 실패'; return; }
-    await loadProjects(); renderPlan();
-  }
-});
+export function bindPlanClicks(root) {
+  root.addEventListener('click', async (e) => {
+    const mfb = e.target.closest('[data-mf]'); if (mfb) { state.msFilter = mfb.dataset.mf; return refreshChannel(); }
+    const pm = e.target.closest('[data-pm]'); if (pm) { state.planMember = pm.dataset.pm; return refreshChannel(); }
+    const py = e.target.closest('[data-py]'); if (py) { state.planYear += Number(py.dataset.py); return refreshChannel(); }
+    if (e.target.closest('#ms-add')) return openMs(null);
+    const ms = e.target.closest('[data-ms]'); if (ms) return openMs(state.miles.find((x) => x.id === ms.dataset.ms));
+    if (e.target.closest('#proj-add')) {
+      const name = $('proj-new').value.trim(); if (!name) return;
+      const { error } = await sb.from('projects').insert({ name, sort: 100 });
+      if (error) { $('proj-new').value = ''; $('proj-new').placeholder = error.code === '23505' ? '이미 있는 이름이에요' : '추가 실패'; return; }
+      await loadProjects(); refreshChannel();
+    }
+  });
+}
 export let msEditing = null;
 export function openMs(m) {
   msEditing = m || null;
@@ -106,7 +91,7 @@ $('ms-del').addEventListener('click', async () => {
   if (!msEditing || !confirm('이 마일스톤을 지울까요?')) return;
   const { error } = await sb.from('milestones').delete().eq('id', msEditing.id);
   if (error) { $('ms-msg').textContent = '지우지 못했어요: ' + error.message; return; }
-  state.miles = state.miles.filter((x) => x.id !== msEditing.id); $('ms-dialog').close(); renderPlan();
+  state.miles = state.miles.filter((x) => x.id !== msEditing.id); $('ms-dialog').close(); refreshChannel();
 });
 $('ms-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -120,5 +105,5 @@ $('ms-form').addEventListener('submit', async (e) => {
   const { error } = await q;
   if (error) { $('ms-msg').textContent = '저장하지 못했어요: ' + error.message; return; }
   const m = await sb.from('milestones').select('*').order('start_month'); state.miles = m.data || [];
-  $('ms-dialog').close(); renderPlan();
+  $('ms-dialog').close(); refreshChannel();
 });
