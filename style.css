@@ -83,7 +83,17 @@ aside.side{flex:0 0 240px;display:flex;flex-direction:column;gap:6px;padding:16p
 .row .nm{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;min-width:0}
 .muted{color:var(--muted)}
 .chip{font-size:12px;padding:3px 10px;border-radius:12px;background:#F6F0DE}.chip.warm{background:#FFE9C7}
-#detail{flex:1 1 320px;max-width:380px;display:flex;flex-direction:column;gap:14px}
+#detail{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;padding:26px 28px;border-radius:32px}
+.dinfo{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.dmap{flex:1.4 1 420px;min-width:0;background:#F6F0DE;border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.mtitle{font-family:var(--hf);font-weight:600;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mbody{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.mcirc{flex:0 1 240px;min-width:200px;margin:0 auto}
+.mside{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.mbox{background:#FFFDF7;border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.55;min-height:64px}
+.mlist{max-height:190px;overflow:auto}
+.mfeat{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;font-size:13px;cursor:pointer}
+.mfeat.on{background:#FFFDF7}.mfeat .dot{width:12px;height:12px;border-radius:6px;flex:none}.mfeat .mn{flex:1;min-width:0}
 #detail h3{margin:0;font-family:var(--hf);font-weight:600;font-size:24px;line-height:1.25}
 .dhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
@@ -153,3 +163,17 @@ dialog select{border:none;border-radius:16px;padding:12px 14px;font-size:14px;ba
 @media(max-width:720px){.thead,.row{grid-template-columns:70px 1fr 70px}.thead span:nth-child(3),.row>span:nth-child(3),.thead span:nth-child(5),.row>span:nth-child(5){display:none}.hero{padding:22px}.hero h1{font-size:34px}}
 .mascot{animation:idle 3.6s ease-in-out infinite;transform-origin:50% 92%}
 @media (prefers-reduced-motion:reduce){.mascot{animation:none}}
+
+/* 인벤토리 : 첫 줄은 서랍 + 목록 (높이 고정, 안쪽 스크롤), 둘째 줄은 상세 */
+.inv-top{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+.inv-top aside.side{flex:0 0 250px;height:560px;box-sizing:border-box;overflow:hidden}
+.inv-top .scroll{overflow-y:auto;min-height:0;flex:1}
+.listcard{flex:999 1 480px;min-width:0;height:560px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:20px 22px;border-radius:32px}
+.listcard .table{flex:1;min-height:0;display:flex;flex-direction:column;box-shadow:none;background:#FBF8EE}
+.listcard .table .thead{flex:none}
+.listcard .table .scroll{overflow-y:auto;flex:1;min-height:0}
+.row .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.listfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+.pager{display:flex;align-items:center;gap:10px;font-size:13px}
+.pager .btn.ghost{height:34px;padding:0 14px;font-size:12px}.pager button:disabled{opacity:.4}
+@media(max-width:720px){.inv-top aside.side,.listcard{height:auto;max-height:520px;flex-basis:100%}.inv-top aside.side{max-height:300px}}

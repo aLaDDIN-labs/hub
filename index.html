@@ -60,21 +60,22 @@
 
 <section id="view-channel" hidden><div id="channel-root" style="display:flex;flex-direction:column;gap:22px"></div></section>
 
+<section id="view-clone" hidden><div id="clone-root"></div></section>
 <section id="view-cmp" hidden><div id="soon-root-cmp"></div></section>
 <section id="view-note" hidden><div id="soon-root-note"></div></section>
 
 <section id="view-app" hidden style="display:flex;flex-direction:column;gap:22px">
 <div class="hero"><h1>인벤토리</h1><p>시약, 스톡, 프로토콜을 위치와 함께 찾아요. 로그인한 랩 멤버만 볼 수 있어요.</p>
-<div style="margin-top:14px"><button class="btn" type="button" id="add-btn">+ 항목 추가</button></div></div>
-<div class="grid">
-<aside class="card side" aria-label="모듈"><div class="t">서랍</div><div id="mods"></div></aside>
-<div class="center">
+<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px"><button class="btn" type="button" id="add-btn">+ 항목 추가</button><button class="btn ghost" type="button" id="clone-btn" hidden style="height:46px;font-size:14px">클론 빌더로 플라스미드 만들기</button></div></div>
+<div class="inv-top">
+<aside class="card side" aria-label="서랍"><div class="t">서랍</div><div id="mods" class="scroll"></div></aside>
+<div class="card listcard">
 <div class="bar"><h2 id="mod-title"></h2><span class="muted" id="mod-group" style="font-size:13px"></span><input type="search" id="search" placeholder="이름, ID, 위치 검색" aria-label="항목 검색"></div>
-<div class="table"><div class="thead"><span>ID</span><span>이름</span><span id="col-detail"></span><span>위치</span><span>담당</span></div><div id="rows"></div></div>
-<div class="muted" id="list-note" style="font-size:12px" role="status"></div>
+<div class="table"><div class="thead"><span>ID</span><span>이름</span><span id="col-detail"></span><span>위치</span><span>담당</span></div><div id="rows" class="scroll"></div></div>
+<div class="listfoot"><span class="muted" id="list-note" style="font-size:12px" role="status"></span><div id="pager" class="pager" hidden></div></div>
 </div>
-<aside class="card" id="detail" aria-label="항목 상세"></aside>
 </div>
+<section class="card" id="detail" aria-label="항목 상세"></section>
 </section>
 </main>
 </div>

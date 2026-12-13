@@ -16,6 +16,8 @@ Files (all at repo root):
 - `weekly.js` - weekly tasks, projects, notes
 - `channel.js` - 프로젝트 채널 페이지 (이번 주 목표, 입력, 마일스톤, 누적 할일) 와 준비 중 페이지
 - `plan.js` - 마일스톤 표와 연구원별 누적 할일 (채널 페이지에서 사용)
+- `clone.js` - 클론 빌더 페이지 (벡터·태그·서열 선택, 인벤토리에 넣기)
+- `clonemap.js` - 벡터 데이터와 원형 벡터맵 (클론 빌더, 인벤토리 상세 공용)
 - `members.js`, `inventory.js` - members list, inventory
 - `supabase.js` - bundled supabase-js
 - `*.woff2` - fonts, `*.png` - images
