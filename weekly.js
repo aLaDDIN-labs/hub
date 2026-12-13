@@ -1,3 +1,4 @@
+import { renderStatus } from './status.js';
 import { $ } from './core.js';
 import { esc, sb, state } from './core.js';
 import { JUA, STATE_LABEL, STATE_STYLE, hs } from './home.js';
@@ -31,12 +32,7 @@ export function statusBtn(task, dark) {
   const st = '<span style="font-size:12px;padding:3px 10px;border-radius:12px;' + STATE_STYLE[task.status] + '">' + STATE_LABEL[task.status] + '</span>';
   return canEdit(task) ? '<button type="button" data-tg="' + task.id + '" title="눌러서 바꾸기" aria-label="' + esc(task.title) + ' 상태 바꾸기" style="border:none;background:none;padding:0">' + st + '</button>' : st;
 }
-export function renderWeek() {
-  if (!state.members) return;
-  const sub = '이번 주 (' + weekLabel(weekKey()) + ') · 진행 중/완료 단추를 눌러 바꿀 수 있어요. 기한이나 지연 표시는 없어요';
-  $('wk-sub').textContent = sub;
-  const seg = (on) => 'border:none;border-radius:18px;padding:0 16px;height:36px;font-size:13px;color:' + (on ? '#FFFDF7' : '#6A6A59') + ';background:' + (on ? '#214132' : 'transparent') + ';';
-  $('hviews').innerHTML = [['all', '전체'], ['mine', '내 목표']].map((v) => '<button type="button" data-hv="' + v[0] + '" aria-pressed="' + (hs.view === v[0]) + '" style="' + seg(hs.view === v[0]) + '">' + v[1] + '</button>').join('');
+export function weekMembersHtml() {
   const byMember = new Map();
   state.tasks.forEach((tk) => { if (!byMember.has(tk.member_id)) byMember.set(tk.member_id, []); byMember.get(tk.member_id).push(tk); });
   let ids = [...byMember.keys()];
@@ -45,12 +41,20 @@ export function renderWeek() {
   const order = (state.members || []).map((m) => m.id);
   const rest = ids.filter((x) => x !== state.meId).sort((a, b) => order.indexOf(a) - order.indexOf(b));
   ids = (ids.includes(state.meId) ? [state.meId] : []).concat(rest);
-  if (!ids.length) { $('hmembers').innerHTML = '<div style="grid-column:1/-1;font-size:14px;color:#7D7D69;padding:8px 2px">아직 적은 목표가 없어요. 오른쪽에서 한 줄 적어 보세요.</div>'; }
-  else $('hmembers').innerHTML = ids.map((id) => {
+  if (!ids.length) return '<div style="grid-column:1/-1;font-size:14px;color:#7D7D69;padding:8px 2px">아직 적은 목표가 없어요. 홈의 "내 한 주 적기"에서 한 줄 적어 보세요.</div>';
+  return ids.map((id) => {
     const m = memberById(id) || { name_en: '?' }; const goals = byMember.get(id) || [];
     return '<article style="background:#F6F0E1;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:17px;background:' + avColor(id) + ';color:#214132;display:flex;align-items:center;justify-content:center;' + JUA + 'font-size:16px">' + esc(avLetter(m)) + '</span><span style="font-size:15px;font-weight:500">' + esc(m.nickname || pname(m)) + '</span></div>' +
       (goals.length ? goals.map((g) => '<div style="display:flex;flex-direction:column;gap:7px;padding-top:11px;border-top:1px solid #ECE4D0"><div style="font-size:14px;line-height:1.5' + (g.status === 'done' ? ';color:#7D7D69;text-decoration:line-through' : '') + '">' + esc(g.title) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font-size:12px;padding:3px 10px;border-radius:12px;background:#EFE7D2;color:#59594B">' + esc(projName(g.project_id)) + '</span>' + statusBtn(g) + '</div></div>').join('') : '<div style="font-size:13px;color:#7D7D69;padding-top:8px;border-top:1px solid #ECE4D0">이번 주에는 아직 적지 않았어요.</div>') + '</article>';
   }).join('');
+}
+export function renderWeek() {
+  if (!state.members) return;
+  const sub = '이번 주 (' + weekLabel(weekKey()) + ') · 진행 중/완료 단추를 눌러 바꿀 수 있어요. 기한이나 지연 표시는 없어요';
+  $('wk-sub').textContent = sub;
+  const seg = (on) => 'border:none;border-radius:18px;padding:0 16px;height:36px;font-size:13px;color:' + (on ? '#FFFDF7' : '#6A6A59') + ';background:' + (on ? '#214132' : 'transparent') + ';';
+  $('hviews').innerHTML = [['all', '전체'], ['mine', '내 목표']].map((v) => '<button type="button" data-hv="' + v[0] + '" aria-pressed="' + (hs.view === v[0]) + '" style="' + seg(hs.view === v[0]) + '">' + v[1] + '</button>').join('');
+  $('hmembers').innerHTML = weekMembersHtml();
   $('hpicks').innerHTML = pickable().map((p) => { const on = hs.pick === p.id; const mine = p.owner_id && p.owner_id === state.meId; return '<span style="display:inline-flex;align-items:center;border-radius:16px;background:' + (on ? '#FFFFFF' : '#3D3470') + ';"><button type="button" data-hp="' + p.id + '" aria-pressed="' + on + '" title="' + (mine ? '내 프로젝트' : '') + '" style="border:none;background:none;border-radius:16px;padding:0 ' + (mine ? '4px 0 14px' : '14px') + ';height:34px;font-size:13px;color:' + (on ? '#2B2350' : '#FFFFFF') + ';">' + esc(p.name) + '</button>' + (mine ? '<button type="button" data-pdel="' + p.id + '" aria-label="' + esc(p.name) + ' 지우기" title="이 프로젝트 지우기" style="border:none;background:none;height:34px;padding:0 10px 0 4px;font-size:14px;color:' + (on ? '#2B2350' : '#E6DCFF') + '">×</button>' : '') + '</span>'; }).join('') + '<button type="button" data-pnew="1" style="border:none;border-radius:16px;padding:0 14px;height:34px;font-size:13px;background:transparent;color:#FFD9A0;box-shadow:inset 0 0 0 1px #6A5FA8">+ 새 프로젝트</button>';
   const mine = state.tasks.filter((x) => x.member_id === state.meId);
   $('wk-mine').innerHTML = mine.length ? mine.map((g) => '<div style="display:flex;align-items:center;gap:8px;background:#3D3470;border-radius:16px;padding:8px 8px 8px 14px"><div style="flex:1;min-width:0;font-size:13px;line-height:1.4;color:#FFFFFF' + (g.status === 'done' ? ';opacity:.6;text-decoration:line-through' : '') + '"><span style="color:#E6DCFF">[' + esc(projName(g.project_id)) + ']</span> ' + esc(g.title) + '</div>' + statusBtn(g) + '<button type="button" data-tdel="' + g.id + '" aria-label="삭제" title="삭제" style="border:none;background:none;color:#E6DCFF;font-size:18px;padding:0 6px">×</button></div>').join('') : '<div style="font-size:12px;color:#E6DCFF">아직 적은 것이 없어요.</div>';
@@ -90,10 +94,23 @@ export async function toggleTask(id) {
   const { error } = await sb.from('weekly_tasks').update({ status: next, done_at: next === 'done' ? new Date().toISOString() : null }).eq('id', id);
   if (error) { $('wk-msg').textContent = '바꾸지 못했어요: ' + error.message; return; }
   state.tasks.concat(state.allTasks).forEach((x) => { if (x.id === id) x.status = next; });
-  renderWeek(); if (!$('view-plan').hidden) renderPlan();
+  renderWeek(); if (!$('view-plan').hidden) renderPlan(); if (!$('view-status').hidden) renderStatus();
 }
 export async function deleteTask(id) {
   const { error } = await sb.from('weekly_tasks').delete().eq('id', id);
   if (error) { $('wk-msg').textContent = '지우지 못했어요: ' + error.message; return; }
   state.tasks = state.tasks.filter((x) => x.id !== id); state.allTasks = state.allTasks.filter((x) => x.id !== id); renderWeek();
+}
+
+export async function loadNotes() {
+  const { data } = await sb.from('weekly_notes').select('id,member_id,week_start,project_id,text,created_at').order('created_at', { ascending: false }).limit(60);
+  state.notes = data || [];
+}
+export async function addNote() {
+  const inp = $('wn-input'); const text = inp.value.trim(); const msg = $('wk-msg'); msg.textContent = '';
+  if (!text) return;
+  if (!state.meId) { msg.textContent = '내 멤버 정보를 찾지 못했어요.'; return; }
+  const { error } = await sb.from('weekly_notes').insert({ member_id: state.meId, week_start: weekKey(), project_id: hs.pick || null, text });
+  if (error) { msg.textContent = '저장하지 못했어요: ' + error.message; return; }
+  inp.value = ''; msg.textContent = '기록했어요. 이번 주 현황의 "계획 밖에서 나온 것"에 모여요.';
 }

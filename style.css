@@ -151,3 +151,5 @@ dialog select{border:none;border-radius:16px;padding:12px 14px;font-size:14px;ba
 .langseg button{border:none;background:transparent;border-radius:18px;height:32px;padding:0 13px;font-size:12px;font-weight:600;color:var(--muted)}
 .langseg button.on{background:var(--amber);color:var(--ink)}
 @media(max-width:720px){.thead,.row{grid-template-columns:70px 1fr 70px}.thead span:nth-child(3),.row>span:nth-child(3),.thead span:nth-child(5),.row>span:nth-child(5){display:none}.hero{padding:22px}.hero h1{font-size:34px}}
+.mascot{animation:idle 3.6s ease-in-out infinite;transform-origin:50% 92%}
+@media (prefers-reduced-motion:reduce){.mascot{animation:none}}

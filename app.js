@@ -50,7 +50,7 @@ export async function boot(session) {
   $('user-name').textContent = state.name + t('user_suffix');
   $('user-letter').textContent = state.avatar;
   await Promise.all([loadItems(), loadMembers(), loadProjects(), loadWeek()]);
-  if (!state.started) { state.started = true; go(location.hash === '#plan' ? 'plan' : 'home'); }
+  if (!state.started) { state.started = true; go(location.hash === '#plan' ? 'plan' : location.hash === '#status' ? 'status' : 'home'); }
 }
 sb.auth.onAuthStateChange((_evt, session) => { setTimeout(() => boot(session), 0); });
 

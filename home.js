@@ -1,3 +1,4 @@
+import { addNote } from './weekly.js';
 import { $ } from './core.js';
 import { esc, icon, state } from './core.js';
 import { t } from './i18n.js';
@@ -33,7 +34,7 @@ export const HMODS = [
       { title: '[노트 제목]', text: '[작성일] · [요약 한 줄]', tag: 'FP assay', bg: '#EDE8D4' } ] },
   { key: 'chat', label: '프로젝트 채널', sub: '프로젝트별 대화', bg: '#A9D08C', icon: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
     who: 'Chatty', color: '#4B9A5A', say: '오늘 새 이야기가 있어요. 채널을 열어 볼까요?',
-    title: '프로젝트 채널', sub: '채널별 최근 대화 (예시 화면 · 준비 중)', cta: '준비 중', hotName: '프로젝트 채널',
+    title: '프로젝트 채널', sub: '이번 주 현황과 프로젝트 단계 (채널 대화는 예시 · 준비 중)', cta: '이번 주 현황 열기', go: 'status', hotName: '프로젝트 채널',
     items: [
       { title: '# TEAD4', text: '[멤버] · [최근 메시지 한 줄]', tag: '새 글 [N]', bg: '#DDEBD0' },
       { title: '# GSPT1', text: '[멤버] · [최근 메시지 한 줄]', tag: '새 글 [N]', bg: '#DDEBD0' },
@@ -81,7 +82,7 @@ export function mountHome() {
     '<div style="flex:999 1 640px;min-width:0;background:#FFFDF7;border-radius:32px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 24px rgba(120,95,40,.10)">' +
     '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div><h2 style="margin:0;' + JUA + 'font-weight:400;font-size:30px">이번 주 목표</h2>' +
     '<div id="wk-sub" style="font-size:13px;color:#7D7D69;margin-top:3px"></div></div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" id="plan-link" style="font-size:13px;color:#214132;background:#F6F3E9;border:none;border-radius:18px;padding:0 16px;height:44px">전체 계획 보기 →</button>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" id="status-link" style="font-size:13px;color:#214132;background:#F6F3E9;border:none;border-radius:18px;padding:0 16px;height:44px">이번 주 현황 →</button><button type="button" id="plan-link" style="font-size:13px;color:#214132;background:#F6F3E9;border:none;border-radius:18px;padding:0 16px;height:44px">전체 계획 보기 →</button>' +
     '<div id="hviews" role="group" aria-label="보기" style="display:flex;background:#F6F3E9;border-radius:22px;padding:4px"></div></div></div>' +
     '<div id="hmembers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px"></div></div>' +
 
@@ -94,7 +95,7 @@ export function mountHome() {
     '<div id="wk-msg" role="status" style="font-size:12px;color:#FFD9A0"></div>' +
     '<div id="wk-mine" style="display:flex;flex-direction:column;gap:8px"></div>' +
     '<div style="height:1px;background:#4A3F85"></div>' +
-    '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#E6DCFF">금요일에, 하고 싶을 때만 · 이번 주 알게 된 것 (준비 중)<input type="text" disabled placeholder="예상 밖의 결과나 바뀐 방향도 좋아요" style="height:46px;box-sizing:border-box;border-radius:16px;border:none;background:#3D3470;padding:0 14px;font-family:inherit;font-size:14px;color:#FFFFFF"></label>' +
+    '<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#E6DCFF">금요일에, 하고 싶을 때만 · 이번 주 알게 된 것 (Enter로 저장 · 선택한 프로젝트에 붙어요)<input id="wn-input" type="text" maxlength="300" placeholder="예상 밖의 결과나 바뀐 방향도 좋아요" style="height:46px;box-sizing:border-box;border-radius:16px;border:none;background:#3D3470;padding:0 14px;font-family:inherit;font-size:14px;color:#FFFFFF"></label>' +
     '<div style="background:#3D3470;border-radius:18px;padding:14px;font-size:13px;line-height:1.6;color:#F1ECFF">목표는 지도이지 계약이 아니에요. 계획이 바뀌어도 이유를 쓰지 않아도 돼요. 바뀐 방향이 다음 주의 아이디어가 돼요.</div></aside></section>' +
 
     '<section style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;justify-content:space-between">' +
@@ -129,6 +130,7 @@ export function mountHome() {
     st.appendChild(d);
   });
   $('pp-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addProject(); } });
+  $('wn-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addNote(); } });
   $('wk-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addTask(); } });
   const hero = $('hub-hero');
   hero.addEventListener('pointermove', (e) => {
@@ -150,6 +152,7 @@ export function mountHome() {
     if (e.target.closest('#pp-add')) return addProject();
     if (e.target.closest('#wk-add')) return addTask();
     if (e.target.closest('#plan-link')) return go('plan');
+    if (e.target.closest('#status-link')) return go('status');
     const dr = e.target.closest('[data-drawer]'); if (dr) { state.mod = dr.dataset.drawer; state.sel = null; state.q = ''; $('search').value = ''; render(); return go('app'); }
     if (e.target.closest('#pcta')) { const cur = HMODS.find((x) => x.key === hs.mod); if (cur.go) go(cur.go); }
   });

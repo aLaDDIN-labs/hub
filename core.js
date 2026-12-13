@@ -6,7 +6,7 @@ export const SUPABASE_KEY = 'sb_publishable_dVwij-CjDqySdL9hBKuXRA_wPtiO-Gy';
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 export const $ = (id) => document.getElementById(id);
-export const state = { items: [], mod: 'clone', sel: null, q: '', isAdmin: false, user: null, meId: null, projects: [], tasks: [], allTasks: [], miles: [], planTab: 'tasks', msFilter: 'all', planMember: null, planYear: new Date().getFullYear() };
+export const state = { items: [], mod: 'clone', sel: null, q: '', isAdmin: false, user: null, meId: null, projects: [], tasks: [], allTasks: [], miles: [], planTab: 'tasks', msFilter: 'all', notes: [], planMember: null, planYear: new Date().getFullYear() };
 export function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
