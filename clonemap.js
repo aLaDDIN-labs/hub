@@ -77,6 +77,6 @@ export function arcsSvg(res, active, size) {
   }).join('');
   return '<svg viewBox="0 0 260 260" width="100%" style="max-width:' + (size || 260) + 'px;display:block;margin:0 auto" role="img" aria-label="플라스미드 원형 지도">' +
     '<circle cx="130" cy="130" r="90" fill="none" stroke="#F6F0DE" stroke-width="24"/>' + arcs +
-    '<text x="130" y="124" text-anchor="middle" font-family="Outfit,sans-serif" font-size="15" font-weight="600" fill="#214132" style="pointer-events:none">' + res.vec.name.replace('(+)', '') + '</text>' +
-    '<text x="130" y="144" text-anchor="middle" font-family="Outfit,sans-serif" font-size="13" fill="#7D7D69" style="pointer-events:none">' + res.total + ' bp</text></svg>';
+    '<text x="130" y="124" text-anchor="middle" font-size="15" font-weight="600" fill="#214132" style="pointer-events:none">' + res.vec.name.replace('(+)', '') + '</text>' +
+    '<text x="130" y="144" text-anchor="middle" font-size="13" fill="#7D7D69" style="pointer-events:none">' + res.total + ' bp</text></svg>';
 }
