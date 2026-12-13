@@ -65,8 +65,9 @@
 <section id="view-note" hidden><div id="soon-root-note"></div></section>
 
 <section id="view-app" hidden style="display:flex;flex-direction:column;gap:22px">
-<div class="hero"><h1>인벤토리</h1><p>시약, 스톡, 프로토콜을 위치와 함께 찾아요. 로그인한 랩 멤버만 볼 수 있어요.</p>
+<div class="hero" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between"><div style="flex:1 1 480px;min-width:0"><h1>인벤토리</h1><p>시약, 스톡, 프로토콜을 위치와 함께 찾아요. 로그인한 랩 멤버만 볼 수 있어요.</p>
 <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px"><button class="btn" type="button" id="add-btn">+ 항목 추가</button><button class="btn ghost" type="button" id="clone-btn" hidden style="height:46px;font-size:14px">클론 빌더로 플라스미드 만들기</button></div></div>
+<div style="flex:0 0 170px;display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto"><div style="background:#FFFDF7;border-radius:20px;padding:9px 14px;font-size:13px">꺼낸 시약은 기록해 둘게요!</div><img class="mascot" src="./inv.png" alt="" width="150" style="display:block;height:auto"></div></div>
 <div class="inv-top">
 <aside class="card side" aria-label="서랍"><div class="t">서랍</div><div id="mods" class="scroll"></div></aside>
 <div class="card listcard">
@@ -113,7 +114,10 @@
 <h3 id="add-title">항목 추가</h3>
 <label>이름<input name="name" required maxlength="120"></label>
 <label>상세 (벡터/태그, 숙주/용도 등)<input name="detail" maxlength="160"></label>
-<label>보관 위치<input name="location" maxlength="40" placeholder="예: B4, 선반 2"></label>
+<label>보관 장비<select name="storage_unit"></select></label>
+<label>랙 / 선반 / 서랍<input name="storage_slot" maxlength="60" placeholder="예: DF-1 · 2번 랙"></label>
+<label>샘플 박스 이름<input name="box_name" maxlength="60" placeholder="예: Sample box 3"></label>
+<label>박스 안 칸<input name="location" maxlength="40" placeholder="예: B4 (A1~I9)"></label>
 <label>담당<input name="owner_name" maxlength="60"></label>
 <label>메모<textarea name="notes" rows="2" maxlength="400"></textarea></label>
 <div class="msg" id="add-msg" role="status"></div>

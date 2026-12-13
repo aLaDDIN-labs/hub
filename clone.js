@@ -1,6 +1,6 @@
 import { $, esc, sb, state } from './core.js';
 import { CTAGS, NTAGS, PROTS, VECS, arcsSvg, computeParts, insertLen } from './clonemap.js';
-import { loadItems, nextCode } from './inventory.js';
+import { UNITS, loadItems, nextCode } from './inventory.js';
 import { go } from './nav.js';
 
 /* ---------- 클론 빌더 : 벡터에 태그와 내 서열을 끼워 플라스미드 만들기 ---------- */
@@ -83,7 +83,7 @@ function previewHtml() {
     '<div style="display:flex;flex-direction:column;gap:8px"><button type="button" id="cb-export" class="btn ghost" style="height:46px;border-radius:23px;font-weight:700">구성 요약 내려받기 (.txt)</button><div style="font-size:12px;color:#7D7D69;line-height:1.5">.dna / GenBank 파일은 벡터 전체 서열이 필요해서 NAS 연동 뒤에 열려요 (준비 중).</div></div>' +
     '<div style="background:#FFE9C7;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px"><div style="font-family:var(--hf);font-weight:600;font-size:17px">Clone stock에 넣기</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#7D7D69">담당<input id="cb-owner" type="text" value="' + esc(state.name || '') + '" style="height:38px;border-radius:19px;border:none;padding:0 14px;font-size:13px"></label>' +
-    '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#7D7D69">상자 위치<input id="cb-loc" type="text" placeholder="예: B4" style="height:38px;border-radius:19px;border:none;padding:0 14px;font-size:13px"></label></div>' +
+    '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#7D7D69">보관 장비<select id="cb-unit" style="height:38px;border-radius:19px;border:none;padding:0 14px;font-size:13px;background:#FFFDF7;color:#214132"><option value="">(선택 안 함)</option>' + UNITS.map((u) => '<option value="' + u[0] + '">' + u[0] + ' (' + u[1] + ')</option>').join('') + '</select></label><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#7D7D69">랙 / 선반<input id="cb-slot" type="text" placeholder="예: DF-1 · 2번 랙" style="height:38px;border-radius:19px;border:none;padding:0 14px;font-size:13px"></label><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#7D7D69">샘플 박스 이름<input id="cb-box" type="text" placeholder="예: Sample box 3" style="height:38px;border-radius:19px;border:none;padding:0 14px;font-size:13px"></label><label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#7D7D69">박스 안 칸<input id="cb-loc" type="text" placeholder="예: B4" style="height:38px;border-radius:19px;border:none;padding:0 14px;font-size:13px"></label></div>' +
     '<div style="font-size:12px;color:#59594B">벡터 / 태그: ' + esc(r.vec.name.replace('(+)', '') + ' · ' + r.tagTxt) + '</div>' +
     '<button type="button" id="cb-add" class="btn" style="height:48px;font-size:18px">인벤토리에 넣기</button><div id="cb-addmsg" role="status" style="font-size:13px;min-height:18px"></div></div></div>';
 }
@@ -91,13 +91,13 @@ export function openClone() {
   const root = $('clone-root');
   if (!root.dataset.built) {
     root.dataset.built = '1';
-    root.innerHTML = '<div class="hero" style="margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div><h1>클론 빌더</h1><p>랩 템플릿 벡터에 태그와 내 서열을 골라 끼우면 플라스미드가 만들어져요. 만든 뒤 바로 Clone stock에 넣을 수 있어요.</p></div><button type="button" class="btn ghost" id="cb-back">← 인벤토리</button></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div id="cb-left" style="flex:1 1 520px;min-width:0"></div><div id="cb-right" style="flex:1 1 440px;max-width:560px;min-width:0"></div></div>';
+    root.innerHTML = '<div class="hero" style="margin-bottom:6px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px"><div style="flex:1 1 480px;min-width:0"><h1>클론 빌더</h1><p>랩 템플릿 벡터에 태그와 내 서열을 골라 끼우면 플라스미드가 만들어져요. 만든 뒤 바로 Clone stock에 넣을 수 있어요.</p><div style="margin-top:14px"><button type="button" class="btn ghost" id="cb-back">← 인벤토리</button></div></div><div style="flex:0 0 170px;display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto"><div style="background:#FFFDF7;border-radius:20px;padding:9px 14px;font-size:13px">벡터를 골라 볼까요?</div><img class="mascot" src="./inv.png" alt="" width="150" style="display:block;height:auto"></div></div><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div id="cb-left" style="flex:1 1 520px;min-width:0"></div><div id="cb-right" style="flex:1 1 440px;max-width:560px;min-width:0"></div></div>';
     bind(root);
   }
   renderAll();
 }
 function renderAll() { $('cb-left').innerHTML = leftHtml(); renderPreview(); seqInfo(); }
-function renderPreview() { const keep = { o: $('cb-owner') && $('cb-owner').value, l: $('cb-loc') && $('cb-loc').value }; $('cb-right').innerHTML = previewHtml(); if (keep.o !== null && keep.o !== undefined && $('cb-owner')) { $('cb-owner').value = keep.o; $('cb-loc').value = keep.l; } }
+function renderPreview() { const ids = ['cb-owner', 'cb-unit', 'cb-slot', 'cb-box', 'cb-loc']; const keep = ids.map((i) => ($(i) ? $(i).value : null)); $('cb-right').innerHTML = previewHtml(); ids.forEach((i, k) => { if (keep[k] !== null && $(i)) $(i).value = keep[k]; }); }
 function seqInfo() { const e = $('cb-seqinfo'); if (e) { const i = insertLen(cb.seq); e.textContent = i.kind === 'none' ? '비어 있어요' : i.kind + ' · 약 ' + i.n + ' bp'; } }
 function bind(root) {
   root.addEventListener('click', async (e) => {
@@ -137,7 +137,7 @@ async function addToStock() {
   if (r.ins.kind === 'none') { msg.textContent = '내 서열을 먼저 넣어 주세요.'; return; }
   msg.textContent = '저장하는 중이에요…';
   const code = nextCode('clone');
-  const row = { module: 'clone', code, name: r.plasmidName, detail: r.vec.name.replace('(+)', '') + ' · ' + r.tagTxt, location: $('cb-loc').value.trim(), owner_name: $('cb-owner').value.trim(),
+  const row = { module: 'clone', code, name: r.plasmidName, detail: r.vec.name.replace('(+)', '') + ' · ' + r.tagTxt, location: $('cb-loc').value.trim(), storage_unit: $('cb-unit').value || null, storage_slot: $('cb-slot').value.trim() || null, box_name: $('cb-box').value.trim() || null, owner_name: $('cb-owner').value.trim(),
     notes: '클론 빌더로 만듦 · 삽입 ' + r.ins.kind + ' 약 ' + r.ins.n + ' bp · 전체 ' + r.total + ' bp',
     meta: { builder: { vec: cb.vec, nt: cb.nt, pr: r.pr.k, ct: cb.ct, gname: cb.gname, insN: r.ins.n, kind: r.ins.kind, total: r.total }, seq: (cb.seq || '').replace(/\s/g, '').slice(0, 20000) } };
   const { data, error } = await sb.from('inventory_items').insert(row).select().single();
