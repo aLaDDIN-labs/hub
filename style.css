@@ -185,3 +185,7 @@ dialog select{border:none;border-radius:16px;padding:12px 14px;font-size:14px;ba
 .bgrid .ax{font-size:10px;color:#7D7D69;text-align:center;line-height:1}
 .bgrid i{aspect-ratio:1;border-radius:50%;background:#FFFDF7}
 .bgrid i.me{background:#F59A00;box-shadow:0 0 0 3px #FFE6B8}
+.dsheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin:6px 0 10px;font-size:12px}
+.dsheet dt{color:var(--muted,#7D7D69);font-size:11px}.dsheet dd{margin:0;word-break:break-word}
+.snapbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.snapbar label.btn{cursor:pointer}

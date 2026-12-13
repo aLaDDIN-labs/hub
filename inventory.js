@@ -1,6 +1,7 @@
 import { $ } from './core.js';
 import { esc, icon, sb, state } from './core.js';
 import { arcsSvg, cfgFromItem, computeParts } from './clonemap.js';
+import { parseDna, sha256, snapSvg, snapInfo, visibleFeats, isMinor } from './snapgene.js';
 import { renderHome } from './home.js';
 import { t } from './i18n.js';
 import { go } from './nav.js';
@@ -26,6 +27,10 @@ export function boxGridHtml(loc) {
   return h + '</div>';
 }
 export function nextCode(mod) {
+  if (mod === 'clone') {
+    let mx = 0; state.items.forEach((i) => { const m = /^KRICT_DK(\d+)$/.exec(i.code || ''); if (m) mx = Math.max(mx, Number(m[1])); });
+    if (mx) return 'KRICT_DK' + String(mx + 1).padStart(3, '0');
+  }
   const p = PFX[mod] || 'IT'; let max = 0;
   state.items.filter((i) => i.module === mod).forEach((i) => { const m = new RegExp('^' + p + '-(\\d+)$').exec(i.code || ''); if (m) max = Math.max(max, Number(m[1])); });
   return p + '-' + String(max + 1).padStart(4, '0');
@@ -70,7 +75,13 @@ export function render() {
   $('pager').innerHTML = '<button type="button" class="btn ghost" data-pg="-1" ' + (state.page <= 1 ? 'disabled' : '') + ' aria-label="이전 쪽">◀</button><span>' + state.page + ' / ' + pages + '</span><button type="button" class="btn ghost" data-pg="1" ' + (state.page >= pages ? 'disabled' : '') + ' aria-label="다음 쪽">▶</button>';
   renderDetail(rows.find((r) => r.id === state.sel));
 }
-let mapPick = '';
+let mapPick = ''; let showMinor = false;
+const SHEET = [['origin', '유래'], ['gene', '유전자'], ['aa_range', '아미노산 범위'], ['tag', '태그'], ['vector', '벡터'], ['enzyme', '제한효소'], ['pcr_template', 'PCR 주형'], ['primer', '프라이머'], ['seq_primer', '시퀀싱 프라이머'], ['method', '클로닝 방법'], ['seq_info', '시퀀싱 정보'], ['ref', '참고']];
+function sheetHtml(r) {
+  const sh = r.meta && r.meta.sheet; if (!sh) return '';
+  const rows = SHEET.filter((k) => sh[k[0]]).map((k) => '<div><dt>' + k[1] + '</dt><dd>' + esc(sh[k[0]]) + '</dd></div>').join('');
+  return rows ? '<dl class="dsheet">' + rows + '</dl>' : '';
+}
 export function renderDetail(r) {
   const cur = current();
   if (!r) { $('detail').innerHTML = '<div class="muted">항목을 고르면 아래에 자세히 나와요.</div>'; return; }
@@ -78,14 +89,13 @@ export function renderDetail(r) {
   const info = '<div class="dinfo"><div class="dhead"><span class="ico big" style="background:' + cur.color + '">' + icon(cur.icon, 26) + '</span><span class="chip">' + esc(r.code) + '</span>' + sample + '</div>' +
     '<h3>' + esc(r.name) + '</h3><div class="muted">' + esc(r.detail) + '</div>' +
     '<dl><div><dt>담당</dt><dd>' + esc(r.owner_name || '-') + '</dd></div><div><dt>메모</dt><dd>' + esc(r.notes || '-') + '</dd></div><div><dt>마지막 수정</dt><dd>' + esc(new Date(r.updated_at).toLocaleDateString('ko-KR')) + '</dd></div></dl>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="edit-btn">보관 위치 수정</button>' + (state.isAdmin ? '<button type="button" class="btn ghost" id="del-btn">삭제 (admin)</button>' : '') + '</div></div>';
+    sheetHtml(r) + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="edit-btn">보관 위치 수정</button>' + (state.isAdmin ? '<button type="button" class="btn ghost" id="del-btn">삭제 (admin)</button>' : '') + '</div></div>';
   const store = '<div class="dstore"><div class="mtitle">보관 위치</div>' +
     '<div class="crumbs">' + [r.storage_unit ? esc(r.storage_unit) + (unitTemp(r.storage_unit) ? ' <span class="muted">' + unitTemp(r.storage_unit) + '</span>' : '') : '', r.storage_slot ? esc(r.storage_slot) : '', r.box_name ? esc(r.box_name) : '', r.location ? '<b>' + esc(r.location) + '</b> 칸' : ''].filter(Boolean).join('<span class="sep">›</span>') + (r.storage_unit || r.storage_slot || r.box_name || r.location ? '' : '<span class="muted">아직 적지 않았어요. "보관 위치 수정"으로 넣어 주세요.</span>') + '</div>' +
     (CELL.test((r.location || '').trim()) ? boxGridHtml(r.location) : '<div class="muted" style="font-size:12px">칸을 A1~I9 형식으로 적으면 상자 격자에 표시돼요.</div>') + '</div>';
   let map = '';
   if (r.module === 'clone') {
-    const g = cfgFromItem(r);
-    map = '<div class="dmap" id="dmap">' + (g ? mapHtml(r, g) : '<div class="muted" style="font-size:13px;line-height:1.6">벡터맵 정보가 없어요. 클론 빌더로 만든 항목이나 벡터 이름이 상세에 적힌 항목은 지도를 보여 줘요.</div>') + '</div>';
+    map = '<div class="dmap" id="dmap">' + mapInner(r) + '</div>';
   }
   $('detail').innerHTML = info + store + map;
   $('edit-btn').addEventListener('click', () => openForm(r));
@@ -97,6 +107,25 @@ export function renderDetail(r) {
     await loadItems();
   });
 }
+function snapBar(r) {
+  const has = r.meta && r.meta.map;
+  return '<div class="snapbar"><label class="btn ghost" for="snap-file">' + (has ? 'SnapGene 파일 다시 올리기' : 'SnapGene 파일 올리기 (.dna)') + '</label><input type="file" id="snap-file" accept=".dna" hidden>' +
+    (r.file_name ? '<button type="button" class="btn ghost" id="snap-dl">원본 .dna 받기</button>' : '') + '<span class="muted" id="snap-msg" style="font-size:12px"></span></div>';
+}
+function mapInner(r) {
+  const m = r.meta && r.meta.map;
+  if (m) return snapHtml(r, m) + snapBar(r);
+  const g = cfgFromItem(r);
+  return (g ? mapHtml(r, g) : '<div class="muted" style="font-size:13px;line-height:1.6">벡터맵 정보가 없어요. SnapGene 파일(.dna)을 올리면 실제 지도가 그려져요.</div>') + snapBar(r);
+}
+function snapHtml(r, m) {
+  const fs = visibleFeats(m, showMinor); const act = mapPick && mapPick[0] === 'f' ? m.feats[Number(mapPick.slice(1))] : null;
+  const list = fs.map((f) => '<div data-pk="f' + f.i + '" class="mfeat' + (('f' + f.i) === mapPick ? ' on' : '') + '"><span class="dot" style="background:' + esc(f.c) + '"></span><span class="mn">' + esc(f.n) + '</span><span class="muted">' + f.s[0][0] + '–' + f.s[f.s.length - 1][1] + '</span></div>').join('');
+  const nm = m.feats.filter(isMinor).length;
+  return '<div class="mtitle">SnapGene 지도 <span class="chip">' + m.len + ' bp</span></div><div class="mbody"><div class="mcirc" style="flex-basis:440px">' + snapSvg(m, mapPick, showMinor) + '</div><div class="mside"><div class="mbox">' + snapInfo(m, act) + '</div>' +
+    (nm ? '<label class="muted" style="font-size:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="snap-minor"' + (showMinor ? ' checked' : '') + '> 프라이머·결합 자리 ' + nm + '개 보기</label>' : '') +
+    '<div class="mlist">' + list + '</div></div></div>';
+}
 function mapHtml(r, g) {
   const res = computeParts(g.cfg); const ap = res.parts.find((p) => p.key === mapPick);
   const list = res.parts.map((p) => '<div data-pk="' + p.key + '" class="mfeat' + (p.key === mapPick ? ' on' : '') + '"><span class="dot" style="background:' + p.color + '"></span><span class="mn">' + esc(p.name) + '</span><span class="muted">' + (p.len ? p.start + '–' + p.end : '–') + '</span></div>').join('');
@@ -107,8 +136,37 @@ function mapHtml(r, g) {
 $('detail').addEventListener('click', (e) => {
   const p = e.target.closest('#dmap [data-pk]'); if (!p) return;
   mapPick = mapPick === p.dataset.pk ? '' : p.dataset.pk;
-  const r = state.items.find((x) => x.id === state.sel); const g = r && cfgFromItem(r);
-  if (g) $('dmap').innerHTML = mapHtml(r, g);
+  const r = state.items.find((x) => x.id === state.sel); if (!r) return;
+  if (r.meta && r.meta.map) { $('dmap').innerHTML = mapInner(r); return; }
+  const g = cfgFromItem(r); if (g) $('dmap').innerHTML = mapInner(r);
+});
+$('detail').addEventListener('change', async (e) => {
+  const r = state.items.find((x) => x.id === state.sel); if (!r) return;
+  if (e.target.id === 'snap-minor') { showMinor = e.target.checked; $('dmap').innerHTML = mapInner(r); return; }
+  if (e.target.id !== 'snap-file' || !e.target.files[0]) return;
+  const file = e.target.files[0]; const msg = $('snap-msg');
+  if (file.size > 5 * 1024 * 1024) { msg.textContent = '5 MB보다 커서 올릴 수 없어요.'; return; }
+  try {
+    msg.textContent = '파일을 읽는 중이에요…';
+    const buf = await file.arrayBuffer(); const m = parseDna(buf); const hash = await sha256(buf);
+    const safe = file.name.replace(/[^\w.\-]+/g, '_'); const path = r.code + '/' + hash.slice(0, 8) + '_' + safe;
+    msg.textContent = '원본을 보관하는 중이에요…'; let kept = true;
+    const up = await sb.storage.from('snapgene').upload(path, file, { upsert: true, contentType: 'application/octet-stream' });
+    if (up.error) kept = false;
+    const meta = { ...(r.meta || {}), map: m, mapFile: { name: file.name, size: file.size, at: new Date().toISOString() } };
+    const upd = { meta, file_hash: hash }; if (kept) upd.file_name = path;
+    const { error } = await sb.from('inventory_items').update(upd).eq('id', r.id);
+    if (error) { msg.textContent = '저장하지 못했어요: ' + error.message; return; }
+    mapPick = ''; await loadItems();
+    $('snap-msg').textContent = kept ? '올렸어요. 원본은 보관함에, 지도와 요약은 DB에 저장됐어요.' : '지도 요약만 저장했어요. 원본 보관은 실패했어요: ' + up.error.message;
+  } catch (err) { msg.textContent = '읽지 못했어요: ' + err.message; }
+});
+$('detail').addEventListener('click', async (e) => {
+  if (!e.target.closest('#snap-dl')) return;
+  const r = state.items.find((x) => x.id === state.sel); if (!r || !r.file_name) return;
+  const { data, error } = await sb.storage.from('snapgene').createSignedUrl(r.file_name, 60);
+  if (error) { $('snap-msg').textContent = '받지 못했어요: ' + error.message; return; }
+  const a = document.createElement('a'); a.href = data.signedUrl; a.download = r.file_name.split('/').pop(); document.body.appendChild(a); a.click(); a.remove();
 });
 $('mods').addEventListener('click', (e) => { const b = e.target.closest('[data-mod]'); if (b) { state.mod = b.dataset.mod; state.sel = null; state.page = 1; mapPick = ''; render(); } });
 $('rows').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) { state.sel = b.dataset.id; mapPick = ''; render(); } });
