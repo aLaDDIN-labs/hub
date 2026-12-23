@@ -209,3 +209,6 @@ dialog select{border:none;border-radius:16px;padding:12px 14px;font-size:14px;ba
 .strprev:empty{display:none}
 #dd-dialog{width:min(520px,92vw)}
 #dd-detail code{background:#FFFDF7;border-radius:8px;padding:1px 6px;font-size:12px;word-break:break-all}
+
+.chip.ord{background:#FFE3D6;color:#7A3418;margin-left:6px;flex:none;white-space:nowrap}
+.btn.ghost.order{background:#FFE3D6;color:#7A3418}.btn.ghost.order.on{background:#E9806A;color:#fff}

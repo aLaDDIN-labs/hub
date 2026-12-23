@@ -70,7 +70,7 @@ export function render() {
   state.pageFollow = false;
   state.page = Math.min(Math.max(1, state.page || 1), pages);
   const slice = rows.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
-  $('rows').innerHTML = slice.map((r) => '<button type="button" class="row' + (r.id === state.sel ? ' on' : '') + '" data-id="' + r.id + '"><span class="muted">' + esc(r.code) + '</span><span class="nm"><span class="ico sm" style="background:' + cur.color + '">' + icon(cur.icon, 15) + '</span><span class="tx">' + esc(r.name) + '</span></span><span class="tx">' + esc(r.detail) + '</span><span class="tx">' + esc(placeText(r)) + '</span><span class="tx">' + esc(r.owner_name || '-') + '</span></button>').join('');
+  $('rows').innerHTML = slice.map((r) => '<button type="button" class="row' + (r.id === state.sel ? ' on' : '') + '" data-id="' + r.id + '"><span class="muted">' + esc(r.code) + '</span><span class="nm"><span class="ico sm" style="background:' + cur.color + '">' + icon(cur.icon, 15) + '</span><span class="tx">' + esc(r.name) + '</span>' + (r.meta && r.meta.need_order ? '<span class="chip ord">주문 필요</span>' : '') + '</span><span class="tx">' + esc(r.detail) + '</span><span class="tx">' + esc(placeText(r)) + '</span><span class="tx">' + esc(r.owner_name || '-') + '</span></button>').join('');
   $('list-note').textContent = rows.length ? rows.length + '개 항목' : '항목이 없어요. "+ 항목 추가"로 넣어 보세요.';
   $('pager').hidden = rows.length <= PAGE_SIZE;
   $('pager').innerHTML = '<button type="button" class="btn ghost" data-pg="-1" ' + (state.page <= 1 ? 'disabled' : '') + ' aria-label="이전 쪽">◀</button><span>' + state.page + ' / ' + pages + '</span><button type="button" class="btn ghost" data-pg="1" ' + (state.page >= pages ? 'disabled' : '') + ' aria-label="다음 쪽">▶</button>';
@@ -83,6 +83,11 @@ function sheetHtml(r) {
   const rows = SHEET.filter((k) => sh[k[0]]).map((k) => '<div><dt>' + k[1] + '</dt><dd>' + esc(sh[k[0]]) + '</dd></div>').join('');
   return rows ? '<dl class="dsheet">' + rows + '</dl>' : '';
 }
+function orderBtn(r) {
+  const on = !!(r.meta && r.meta.need_order);
+  const since = on && r.meta.need_order_at ? ' <span style="font-weight:400;opacity:.8">' + (new Date(r.meta.need_order_at).getMonth() + 1) + '/' + new Date(r.meta.need_order_at).getDate() + '부터</span>' : '';
+  return '<button type="button" class="btn ghost order' + (on ? ' on' : '') + '" id="order-btn" aria-pressed="' + on + '">' + (on ? '주문 필요 · 도착하면 해제' + since : '주문 필요로 표시') + '</button>';
+}
 export function renderDetail(r) {
   const cur = current();
   if (!r) { $('detail').innerHTML = '<div class="muted">항목을 고르면 아래에 자세히 나와요.</div>'; return; }
@@ -90,7 +95,7 @@ export function renderDetail(r) {
   const info = '<div class="dinfo"><div class="dhead"><span class="ico big" style="background:' + cur.color + '">' + icon(cur.icon, 26) + '</span><span class="chip">' + esc(r.code) + '</span>' + sample + '</div>' +
     '<h3>' + esc(r.name) + '</h3><div class="muted">' + esc(r.detail) + '</div>' +
     '<dl><div><dt>담당</dt><dd>' + esc(r.owner_name || '-') + '</dd></div><div><dt>메모</dt><dd>' + esc(r.notes || '-') + '</dd></div><div><dt>마지막 수정</dt><dd>' + esc(new Date(r.updated_at).toLocaleDateString('ko-KR')) + '</dd></div></dl>' +
-    sheetHtml(r) + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="edit-btn">보관 위치 수정</button>' + (state.isAdmin ? '<button type="button" class="btn ghost" id="del-btn">삭제 (admin)</button>' : '') + '</div></div>';
+    sheetHtml(r) + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (r.module === 'chemical' ? orderBtn(r) : '') + '<button type="button" class="btn ghost" id="edit-btn">보관 위치 수정</button>' + (state.isAdmin ? '<button type="button" class="btn ghost" id="del-btn">삭제 (admin)</button>' : '') + '</div></div>';
   const store = '<div class="dstore"><div class="mtitle">보관 위치</div>' +
     '<div class="crumbs">' + [r.storage_unit ? esc(r.storage_unit) + (unitTemp(r.storage_unit) ? ' <span class="muted">' + unitTemp(r.storage_unit) + '</span>' : '') : '', r.storage_slot ? esc(r.storage_slot) : '', r.box_name ? esc(r.box_name) : '', r.location ? '<b>' + esc(r.location) + '</b> 칸' : ''].filter(Boolean).join('<span class="sep">›</span>') + (r.storage_unit || r.storage_slot || r.box_name || r.location ? '' : '<span class="muted">아직 적지 않았어요. "보관 위치 수정"으로 넣어 주세요.</span>') + '</div>' +
     (CELL.test((r.location || '').trim()) ? boxGridHtml(r.location) : '<div class="muted" style="font-size:12px">칸을 A1~I9 형식으로 적으면 상자 격자에 표시돼요.</div>') + '</div>';
@@ -100,6 +105,15 @@ export function renderDetail(r) {
   }
   $('detail').innerHTML = info + store + map;
   $('edit-btn').addEventListener('click', () => openForm(r));
+  const ob = $('order-btn');
+  if (ob) ob.addEventListener('click', async () => {
+    const on = !!(r.meta && r.meta.need_order); const meta = { ...(r.meta || {}) };
+    if (on) { delete meta.need_order; delete meta.need_order_at; meta.last_arrived_at = new Date().toISOString(); } else { meta.need_order = true; meta.need_order_at = new Date().toISOString(); }
+    ob.disabled = true;
+    const { error } = await sb.from('inventory_items').update({ meta }).eq('id', r.id);
+    if (error) { ob.disabled = false; alert('저장하지 못했어요: ' + error.message); return; }
+    await loadItems();
+  });
   const del = $('del-btn');
   if (del) del.addEventListener('click', async () => {
     if (!confirm('"' + r.name + '" 항목을 삭제할까요?')) return;

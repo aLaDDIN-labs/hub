@@ -86,6 +86,7 @@ export function mountHome() {
     '<div style="display:flex;justify-content:space-between;font-size:14px;padding-top:10px;border-top:1px solid #F5F1E7"><span>등록된 항목</span><b id="stat-total">-</b></div>' +
     '<div style="display:flex;justify-content:space-between;font-size:14px;padding-top:10px;border-top:1px solid #F5F1E7"><span>실행 중인 계산</span><b>[N]</b></div>' +
     '<div style="display:flex;justify-content:space-between;font-size:14px;padding-top:10px;border-top:1px solid #F5F1E7"><span>계획 밖에서 나온 것</span><b>[N]</b></div></div>' +
+    '<div id="order-alert"></div>' +
     '<div style="background:#FFF1D6;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:8px;flex:1"><div style="' + JUA + 'font-size:18px">오늘의 한마디</div>' +
     '<div style="font-size:13px;line-height:1.6;color:#6A6A59">실패한 실험도 이 랩의 기록이에요. 결과가 예상과 달라도 랩노트에 그대로 남겨 두면 돼요.</div></div></aside></div></section>';
 
@@ -160,5 +161,22 @@ export function renderHomeData() {
     $('pitems').innerHTML = cur.items.map((i) => '<article style="' + CARD + '"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:20px;background:' + i.bg + ';flex:none"></span><span style="' + JUA + 'font-size:19px">' + esc(i.title) + '</span></div><div style="font-size:13px;line-height:1.6;color:#6A6A59">' + esc(i.text) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font-size:12px;padding:3px 11px;border-radius:12px;background:#F6F3E9;color:#59594B">' + esc(i.tag) + '</span></div></article>').join('');
   }
   $('stat-total').textContent = state.items.length + '개';
+  renderOrderAlert();
 }
+function renderOrderAlert() {
+  const box = $('order-alert'); if (!box) return;
+  const list = state.items.filter((i) => i.module === 'chemical' && i.meta && i.meta.need_order);
+  if (!list.length) { box.innerHTML = ''; return; }
+  const shown = list.slice(0, 6);
+  box.innerHTML = '<div style="background:#FFE3D6;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:10px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><div style="' + JUA + 'font-size:18px;color:#7A3418">주문이 필요해요</div><b style="font-size:14px;color:#7A3418">' + list.length + '개</b></div>' +
+    '<div style="display:flex;flex-direction:column;gap:6px">' + shown.map((i) => '<button type="button" data-order="' + i.id + '" style="text-align:left;border:none;background:#FFFDF7;border-radius:16px;padding:9px 14px;font-size:13px;color:#3B3B30;box-shadow:0 3px 10px rgba(120,60,20,.10)">' + esc(i.name) + (i.detail ? ' <span style="color:#7D7D69">· ' + esc(i.detail) + '</span>' : '') + '</button>').join('') + '</div>' +
+    (list.length > shown.length ? '<div style="font-size:12px;color:#7A3418">외 ' + (list.length - shown.length) + '개 더 있어요</div>' : '') +
+    '<div style="font-size:12px;color:#8A5A44">물품이 도착하면 Chemical stock에서 해제해 주세요.</div></div>';
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-order]'); if (!b) return;
+  state.mod = 'chemical'; state.sel = b.dataset.order; state.q = ''; { const si = document.getElementById('search'); if (si) si.value = ''; } state.pageFollow = true;
+  go('app'); render();
+});
 export function renderHome() { renderHomeData(); }
