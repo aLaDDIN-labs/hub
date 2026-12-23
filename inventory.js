@@ -5,6 +5,7 @@ import { parseDna, sha256, snapSvg, snapInfo, visibleFeats, isMinor } from './sn
 import { renderHome } from './home.js';
 import { t } from './i18n.js';
 import { go } from './nav.js';
+import { DD_ICON } from './dd.js';
 
 export const MODS = [
   { key: 'clone', label: 'Clone stock', group: '분자 · 플라스미드', color: '#9CC9AE', col: '벡터 / 태그', icon: 'M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9M9.5 6h5M8 12h8M9.5 18h5' },
@@ -56,7 +57,7 @@ export function render() {
     const n = state.items.filter((i) => i.module === m.key).length;
     const on = m.key === state.mod;
     return '<button type="button" class="mod' + (on ? ' on' : '') + '" data-mod="' + m.key + '" aria-pressed="' + on + '"><span class="ico" style="background:' + m.color + '">' + icon(m.icon, 19) + '</span><span class="lbl">' + esc(m.label) + '</span><span class="cnt">' + n + '</span></button>';
-  }).join('');
+  }).join('') + '<button type="button" class="mod" data-go="dd"><span class="ico" style="background:#C9B8F0">' + icon(DD_ICON, 19) + '</span><span class="lbl">Drug Discovery</span><span class="cnt">' + ((state.dd || []).length) + '</span></button>';
   $('mod-title').innerHTML = '<span class="ico big" style="background:' + cur.color + '">' + icon(cur.icon, 24) + '</span>' + esc(cur.label);
   $('mod-group').textContent = cur.group;
   $('col-detail').textContent = cur.col;
@@ -168,7 +169,7 @@ $('detail').addEventListener('click', async (e) => {
   if (error) { $('snap-msg').textContent = '받지 못했어요: ' + error.message; return; }
   const a = document.createElement('a'); a.href = data.signedUrl; a.download = r.file_name.split('/').pop(); document.body.appendChild(a); a.click(); a.remove();
 });
-$('mods').addEventListener('click', (e) => { const b = e.target.closest('[data-mod]'); if (b) { state.mod = b.dataset.mod; state.sel = null; state.page = 1; mapPick = ''; render(); } });
+$('mods').addEventListener('click', (e) => { if (e.target.closest('[data-go="dd"]')) { go('dd'); return; } const b = e.target.closest('[data-mod]'); if (b) { state.mod = b.dataset.mod; state.sel = null; state.page = 1; mapPick = ''; render(); } });
 $('rows').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) { state.sel = b.dataset.id; mapPick = ''; render(); } });
 $('pager').addEventListener('click', (e) => { const b = e.target.closest('[data-pg]'); if (b) { state.page = (state.page || 1) + Number(b.dataset.pg); render(); } });
 $('clone-btn').addEventListener('click', () => go('clone'));

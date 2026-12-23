@@ -2,6 +2,7 @@ import { $ } from './core.js';
 import { sb, state } from './core.js';
 import { mountHome } from './home.js';
 import { applyLang, t } from './i18n.js';
+import { loadCompounds } from './dd.js';
 import { loadItems } from './inventory.js';
 import { avLetter, loadMembers } from './members.js';
 import { go, show } from './nav.js';
@@ -49,7 +50,7 @@ export async function boot(session) {
   state.avatar = (me.data && me.data.avatar_letter) || avLetter(me.data || { name_en: state.name });
   $('user-name').textContent = state.name + t('user_suffix');
   $('user-letter').textContent = state.avatar;
-  await Promise.all([loadItems(), loadMembers(), loadProjects(), loadWeek()]);
+  await Promise.all([loadItems(), loadMembers(), loadProjects(), loadWeek(), loadCompounds()]);
   if (!state.started) { state.started = true; go(['#channel', '#plan', '#status'].includes(location.hash) ? 'channel' : 'home'); }
 }
 sb.auth.onAuthStateChange((_evt, session) => { setTimeout(() => boot(session), 0); });

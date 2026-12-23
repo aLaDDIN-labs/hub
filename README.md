@@ -22,3 +22,6 @@ Files (all at repo root):
 - `members.js`, `inventory.js` - members list, inventory
 - `supabase.js` - bundled supabase-js
 - `*.woff2` - fonts, `*.png` - images
+
+- `dd.js` — Drug Discovery 탭: 화합물 ID·Project·SMILES 입력, RDKit(브라우저)로 구조·물성, ADMET-AI 결과 CSV 연결과 거미줄 지도
+- `RDKit_minimal.js`, `RDKit_minimal.wasm` — RDKit 웹 버전(@rdkit/rdkit, BSD). 저장소에 넣어 자체 호스팅
