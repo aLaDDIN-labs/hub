@@ -16,7 +16,7 @@
 <label id="hsearch-wrap" hidden style="flex:1 1 280px;max-width:560px;position:relative;display:block"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">검색</span>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7D7D69" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position:absolute;left:18px;top:16px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
 <input type="search" id="hsearch" placeholder="시약, 스톡, 프로토콜 검색 (Enter)" data-i18n-ph="search_ph" style="width:100%;height:50px;box-sizing:border-box;border-radius:25px;border:none;box-shadow:0 4px 14px rgba(120,95,40,.10);background:#FFFDF7;padding:0 18px 0 46px;font-family:inherit;font-size:14px;color:#214132"></label>
-<nav class="nav" id="nav" hidden aria-label="menu"><button type="button" data-view="home" class="on" data-i18n="nav_home">홈</button><button type="button" data-view="app" data-i18n="nav_inv">인벤토리</button><button type="button" data-view="members" data-i18n="nav_members">멤버</button></nav>
+<nav class="nav" id="nav" hidden aria-label="menu"><button type="button" data-view="home" class="on" data-i18n="nav_home">홈</button><button type="button" data-view="app" data-i18n="nav_inv">인벤토리</button><button type="button" data-view="freezer">DeepFreezer</button><button type="button" data-view="members" data-i18n="nav_members">멤버</button></nav>
 <div class="langseg" id="lang-seg" role="group" aria-label="Language"><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">EN</button></div>
 <div class="user" id="userbox" hidden><span class="av" id="user-letter">A</span><span id="user-name"></span><button type="button" id="logout-btn" data-i18n="logout">로그아웃</button></div>
 </header>
@@ -61,6 +61,7 @@
 <section id="view-channel" hidden><div id="channel-root" style="display:flex;flex-direction:column;gap:22px"></div></section>
 
 <section id="view-dd" hidden><div id="dd-root"></div></section>
+<section id="view-freezer" hidden><div id="df-root"></div></section>
 <section id="view-clone" hidden><div id="clone-root"></div></section>
 <section id="view-cmp" hidden><div id="soon-root-cmp"></div></section>
 <section id="view-note" hidden><div id="soon-root-note"></div></section>
